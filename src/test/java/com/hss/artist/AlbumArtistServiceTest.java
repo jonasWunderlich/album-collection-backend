@@ -51,12 +51,33 @@ class AlbumArtistServiceTest {
     }
 
     @Test
-    void supportsObjectKeyedByName() throws IOException {
+    void parsesRealEntryWithoutDiscogsId() throws IOException {
         AlbumArtistService service = load("""
-                { "Kraftwerk": { "discogsId": 4654, "city": "Düsseldorf" } }
+                [
+                  {
+                    "name": "The Smashing Pumpkins",
+                    "type": "",
+                    "description": {},
+                    "members": [],
+                    "genres": ["Rock", "Electronic"],
+                    "styles": ["Alternative Rock", "Grunge"],
+                    "myRating": 6.0,
+                    "myRatedAlbums": 7,
+                    "communityRatings": { "musicbrainz": { "average": 2.83, "votes": 6, "albums": 3 } },
+                    "albums": 39
+                  }
+                ]
                 """);
 
-        assertEquals("Düsseldorf", service.findByName("KRAFTWERK").orElseThrow().get("city").asText());
-        assertEquals("Kraftwerk", service.findByDiscogsId("4654").orElseThrow().get("name").asText());
+        var artist = service.findByName("the smashing pumpkins").orElseThrow();
+        assertEquals(39, artist.get("albums").asInt());
+        assertEquals("Grunge", artist.get("styles").get(1).asText());
+        assertEquals(2.83, artist.get("communityRatings").get("musicbrainz").get("average").asDouble());
+        assertTrue(service.findByDiscogsId("123").isEmpty());
+    }
+
+    @Test
+    void rejectsNonArrayFile() {
+        assertThrows(IllegalStateException.class, () -> load("{ \"name\": \"Can\" }"));
     }
 }

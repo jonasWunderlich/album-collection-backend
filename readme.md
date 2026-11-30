@@ -92,7 +92,7 @@ Es muss entweder `name` (exakter Treffer, Groß-/Kleinschreibung egal) oder `dis
     GET /albumArtist?name=Can
     GET /albumArtist?discogsId=22917
 
-Zurückgegeben wird der Eintrag so, wie er in der JSON steht. Ohne Parameter kommt 400, ohne Treffer 404.
+Die Datei ist ein Array von Artist-Objekten, gesucht wird über das Feld `name` bzw. `discogsId`. Zurückgegeben wird der Eintrag so, wie er in der JSON steht. Ohne Parameter kommt 400, ohne Treffer 404.
 
 ## Swagger UI
 

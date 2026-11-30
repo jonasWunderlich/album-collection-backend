@@ -13,7 +13,6 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -25,17 +24,13 @@ import java.util.Optional;
  * Entries are kept as raw JSON objects so that all details contained in the file
  * are returned unchanged, without having to mirror every field in a Java class.
  * <p>
- * Supported file layouts:
- * <ul>
- *     <li>an array of artist objects: {@code [ { "name": "...", "discogsId": 123, ... }, ... ]}</li>
- *     <li>an object keyed by artist name: {@code { "Artist Name": { "discogsId": 123, ... }, ... }}</li>
- * </ul>
+ * The file is an array of artist objects: {@code [ { "name": "...", "genres": [...], ... }, ... ]}.
+ * The lookup by id uses the optional {@code discogsId} field of an entry.
  */
 @ApplicationScoped
 public class AlbumArtistService {
 
-    /** Fields that may contain the artist's name, checked in this order. */
-    static final List<String> NAME_FIELDS = List.of("name", "albumArtist", "artist");
+    static final String NAME_FIELD = "name";
     static final String DISCOGS_ID_FIELD = "discogsId";
 
     private final List<ObjectNode> artists;
@@ -115,36 +110,19 @@ public class AlbumArtistService {
 
     private static List<ObjectNode> toEntries(JsonNode root) {
         List<ObjectNode> result = new ArrayList<>();
-        if (root == null || root.isNull()) {
-            return result;
+        if (root == null || !root.isArray()) {
+            throw new IllegalStateException("albumArtists.json must contain a JSON array of artist objects.");
         }
-        if (root.isArray()) {
-            for (JsonNode node : root) {
-                if (node.isObject()) result.add((ObjectNode) node);
-            }
-        } else if (root.isObject()) {
-            // Object keyed by artist name
-            Iterator<Map.Entry<String, JsonNode>> fields = root.fields();
-            while (fields.hasNext()) {
-                Map.Entry<String, JsonNode> e = fields.next();
-                if (e.getValue().isObject()) {
-                    ObjectNode node = (ObjectNode) e.getValue();
-                    if (nameOf(node) == null) {
-                        node.put("name", e.getKey());
-                    }
-                    result.add(node);
-                }
-            }
+        for (JsonNode node : root) {
+            if (node.isObject()) result.add((ObjectNode) node);
         }
         return result;
     }
 
     private static String nameOf(ObjectNode node) {
-        for (String field : NAME_FIELDS) {
-            JsonNode value = node.get(field);
-            if (value != null && value.isTextual() && !value.asText().isBlank()) {
-                return value.asText();
-            }
+        JsonNode value = node.get(NAME_FIELD);
+        if (value != null && value.isTextual() && !value.asText().isBlank()) {
+            return value.asText();
         }
         return null;
     }
