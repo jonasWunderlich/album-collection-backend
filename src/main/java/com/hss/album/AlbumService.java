@@ -155,7 +155,11 @@ public class AlbumService {
 
         // ---- Rating filters (exact value takes precedence over range) ----
         if (p.rating != null) {
-            stream = stream.filter(a -> p.rating.equals(a.rating));
+            if (p.rating == 0) {
+                stream = stream.filter(a -> a.rating == null || a.rating == 0);
+            } else {
+                stream = stream.filter(a -> p.rating.equals(a.rating));
+            }
         } else {
             if (p.ratingMin != null)
                 stream = stream.filter(a -> a.rating != null && a.rating >= p.ratingMin);
