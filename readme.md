@@ -9,6 +9,8 @@ Diese Dateien werden in einer externen Build-Pipeline verarbeitet und an folgend
 
 - Die Album-Artist-Details liegen unter src/main/resources/***albumArtists.json***
 
+- Die Label-Details liegen unter src/main/resources/***publisher.json***
+
 - Das Frontend liegt unter src/main/resources/META-INF/***index.html, style.css, main.js ...***
 
 Die Bilder welche für das Frontend noch benötigt werden werden in der schon genannten Pipeline direkt mit dem Server synchronisisert.
@@ -93,6 +95,19 @@ Es muss entweder `name` (exakter Treffer, Groß-/Kleinschreibung egal) oder `dis
     GET /albumArtist?discogsId=22917
 
 Die Datei ist ein Array von Artist-Objekten, gesucht wird über das Feld `name` bzw. `discogsId`. Zurückgegeben wird der Eintrag so, wie er in der JSON steht. Ohne Parameter kommt 400, ohne Treffer 404.
+
+### GET publisher
+
+Gibt die Details eines Publishers (Labels) aus der publisher.json zurück. Funktioniert genauso wie `GET albumArtist`.
+
+Es muss entweder `name` (exakter Treffer, Groß-/Kleinschreibung egal) oder `discogsId` übergeben werden. Sind beide gesetzt, hat `discogsId` Vorrang.
+
+    GET /publisher?name=Warp Records
+    GET /publisher?discogsId=23528
+
+Der Endpunkt ist auch im Swagger/OpenAPI-Export (`target/generated-docs/openapi.json`) enthalten, genau wie `GET albumArtist`.
+
+Die Datei ist ein Array von Label-Objekten, gesucht wird über das Feld `name` bzw. `discogsId`. Zurückgegeben wird der Eintrag so, wie er in der JSON steht. Ohne Parameter kommt 400, ohne Treffer 404. Fehlt die publisher.json, startet die Anwendung trotzdem und der Endpunkt liefert immer 404.
 
 ## Swagger UI
 
