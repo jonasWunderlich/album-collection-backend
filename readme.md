@@ -7,6 +7,8 @@ Diese Dateien werden in einer externen Build-Pipeline verarbeitet und an folgend
 
 - Die Daten liegen unter src/main/resources/***library.json***
 
+- Die Album-Artist-Details liegen unter src/main/resources/***albumArtists.json***
+
 - Das Frontend liegt unter src/main/resources/META-INF/***index.html, style.css, main.js ...***
 
 Die Bilder welche für das Frontend noch benötigt werden werden in der schon genannten Pipeline direkt mit dem Server synchronisisert.
@@ -80,6 +82,17 @@ Der Rückgabewert hat folgende Struktur.
     "string"
   ]
 }
+
+### GET albumArtist
+
+Gibt die Details eines Album Artists aus der albumArtists.json zurück.
+
+Es muss entweder `name` (exakter Treffer, Groß-/Kleinschreibung egal) oder `discogsId` übergeben werden. Sind beide gesetzt, hat `discogsId` Vorrang.
+
+    GET /albumArtist?name=Can
+    GET /albumArtist?discogsId=22917
+
+Die Datei ist ein Array von Artist-Objekten, gesucht wird über das Feld `name` bzw. `discogsId`. Zurückgegeben wird der Eintrag so, wie er in der JSON steht. Ohne Parameter kommt 400, ohne Treffer 404.
 
 ## Swagger UI
 
