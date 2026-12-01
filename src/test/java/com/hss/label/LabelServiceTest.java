@@ -58,6 +58,39 @@ class LabelServiceTest {
     }
 
     @Test
+    void parsesRealEntry() throws IOException {
+        LabelService service = load("""
+                [
+                  {
+                    "name": "1 + 2 Records",
+                    "discogsId": 46150,
+                    "type": null,
+                    "description": {},
+                    "country": null,
+                    "parentLabel": "Barn Homes",
+                    "sublabels": [],
+                    "genres": ["Rock", "Pop"],
+                    "styles": ["Garage Rock", "Punk", "Power Pop"],
+                    "links": [ { "portal": "discogs", "url": "https://www.discogs.com/label/46150" } ],
+                    "firstYear": "1992",
+                    "myRating": null,
+                    "myRatedAlbums": 0,
+                    "communityRating": 8.2,
+                    "communityVotes": 21
+                  }
+                ]
+                """);
+
+        var byId = service.findByDiscogsId("46150").orElseThrow();
+        assertEquals("1 + 2 Records", byId.get("name").asText());
+        assertSame(byId, service.findByName("1 + 2 records").orElseThrow());
+        assertEquals("Barn Homes", byId.get("parentLabel").asText());
+        assertEquals("Power Pop", byId.get("styles").get(2).asText());
+        assertEquals(8.2, byId.get("communityRating").asDouble());
+        assertTrue(byId.get("myRating").isNull());
+    }
+
+    @Test
     void rejectsNonArrayFile() {
         assertThrows(IllegalStateException.class, () -> load("{ \"name\": \"Warp Records\" }"));
     }
