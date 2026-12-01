@@ -26,6 +26,8 @@ public class Album {
     public String country;
     public String city;
     public Double rating;
+    public Double popularity;
+
     public Boolean reissue;
     public Boolean fan;
     public Boolean favorite;
@@ -34,7 +36,7 @@ public class Album {
     public Boolean wire;
     public Boolean wishlist;
     public Boolean hidden;
-    
+
     public String dateFirstRelease;
     public String urlAlbum;
     public String urlArtist;

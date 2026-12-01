@@ -119,7 +119,7 @@ public class AlbumService {
         // ---- Year filter ----
         if (p.decade != null) {
             stream = stream.filter(a -> a.releaseYear != null && p.decade.equals((a.releaseYear / 10) * 10));
-}
+        }
 
         // ---- Date range filters ----
         if (p.releaseDateFrom != null) {
@@ -210,6 +210,7 @@ public class AlbumService {
             case "country"        -> Comparator.comparing(a -> nullSafe(a.country));
             case "city"           -> Comparator.comparing(a -> nullSafe(a.city));
             case "rating"         -> Comparator.comparing(a -> nullSafeDouble(a.rating));
+            case "popularity"     -> Comparator.comparing(a -> nullSafeDouble(a.popularity));
             default               -> null;
         };
     }
