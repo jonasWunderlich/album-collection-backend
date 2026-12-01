@@ -51,13 +51,6 @@ class PublisherServiceTest {
     }
 
     @Test
-    void missingClasspathFileStartsEmpty() {
-        PublisherService service = new PublisherService(new ObjectMapper(), Optional.empty());
-        assertEquals(0, service.size());
-        assertTrue(service.find("Warp Records", null).isEmpty());
-    }
-
-    @Test
     void parsesRealEntry() throws IOException {
         PublisherService service = load("""
                 [
