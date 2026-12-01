@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Loads labels.json on startup and provides lookups by name or discogsId.
+ * Loads publisher.json on startup and provides lookups by name or discogsId.
  * <p>
  * Works like {@link com.hss.artist.AlbumArtistService}: entries are kept as raw JSON objects
  * so that all details contained in the file are returned unchanged.
@@ -33,7 +33,7 @@ public class LabelService {
 
     private static final Logger LOG = Logger.getLogger(LabelService.class);
 
-    static final String FILE_NAME = "labels.json";
+    static final String FILE_NAME = "publisher.json";
     static final String NAME_FIELD = "name";
     static final String DISCOGS_ID_FIELD = "discogsId";
 
@@ -44,7 +44,7 @@ public class LabelService {
     @Inject
     public LabelService(
             ObjectMapper objectMapper,
-            @ConfigProperty(name = "labels.json.path") Optional<String> externalPath) {
+            @ConfigProperty(name = "publisher.json.path") Optional<String> externalPath) {
 
         try {
             JsonNode root;
@@ -54,7 +54,7 @@ public class LabelService {
                 try (InputStream is = getClass().getClassLoader().getResourceAsStream(FILE_NAME)) {
                     if (is == null) {
                         LOG.warn(FILE_NAME + " not found on classpath; the /label endpoint will return 404 for every request. " +
-                                "Set 'labels.json.path' in application.properties to point to the file.");
+                                "Set 'publisher.json.path' in application.properties to point to the file.");
                         root = objectMapper.createArrayNode();
                     } else {
                         root = objectMapper.readTree(is);

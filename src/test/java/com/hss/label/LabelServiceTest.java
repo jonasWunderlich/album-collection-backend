@@ -17,7 +17,7 @@ class LabelServiceTest {
     Path tempDir;
 
     private LabelService load(String json) throws IOException {
-        Path file = tempDir.resolve("labels.json");
+        Path file = tempDir.resolve("publisher.json");
         Files.writeString(file, json);
         return new LabelService(new ObjectMapper(), Optional.of(file.toString()));
     }
