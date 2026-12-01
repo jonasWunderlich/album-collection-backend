@@ -1,4 +1,4 @@
-package com.hss.label;
+package com.hss.publisher;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.inject.Inject;
@@ -13,37 +13,37 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
- * REST resource for label details.
+ * REST resource for publisher (label) details.
  */
-@Path("/label")
+@Path("/publisher")
 @Produces(MediaType.APPLICATION_JSON)
-@Tag(name = "Label", description = "Details about labels")
-public class LabelResource {
+@Tag(name = "Publisher", description = "Details about publishers (labels)")
+public class PublisherResource {
 
     @Inject
-    LabelService labelService;
+    PublisherService publisherService;
 
     @GET
     @Operation(
-            summary = "Get label details",
-            description = "Returns the details of a label from publisher.json. " +
+            summary = "Get publisher details",
+            description = "Returns the details of a publisher (label) from publisher.json. " +
                     "Either 'name' or 'discogsId' must be given; 'discogsId' takes precedence if both are set."
     )
-    @APIResponse(responseCode = "200", description = "Label entry as stored in the JSON file",
+    @APIResponse(responseCode = "200", description = "Publisher entry as stored in the JSON file",
             content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
     @APIResponse(responseCode = "400", description = "Neither 'name' nor 'discogsId' given")
-    @APIResponse(responseCode = "404", description = "Label not found")
-    public ObjectNode getLabel(
-            @Parameter(description = "Label name (exact match, case-insensitive)")
+    @APIResponse(responseCode = "404", description = "Publisher not found")
+    public ObjectNode getPublisher(
+            @Parameter(description = "Publisher name (exact match, case-insensitive)")
             @QueryParam("name") String name,
 
-            @Parameter(description = "Discogs id of the label")
+            @Parameter(description = "Discogs id of the publisher")
             @QueryParam("discogsId") String discogsId
     ) {
         if ((name == null || name.isBlank()) && (discogsId == null || discogsId.isBlank())) {
             throw new BadRequestException("Either 'name' or 'discogsId' must be provided.");
         }
-        return labelService.find(name, discogsId)
-                .orElseThrow(() -> new NotFoundException("Label not found."));
+        return publisherService.find(name, discogsId)
+                .orElseThrow(() -> new NotFoundException("Publisher not found."));
     }
 }

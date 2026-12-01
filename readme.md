@@ -96,14 +96,14 @@ Es muss entweder `name` (exakter Treffer, Groß-/Kleinschreibung egal) oder `dis
 
 Die Datei ist ein Array von Artist-Objekten, gesucht wird über das Feld `name` bzw. `discogsId`. Zurückgegeben wird der Eintrag so, wie er in der JSON steht. Ohne Parameter kommt 400, ohne Treffer 404.
 
-### GET label
+### GET publisher
 
-Gibt die Details eines Labels aus der publisher.json zurück. Funktioniert genauso wie `GET albumArtist`.
+Gibt die Details eines Publishers (Labels) aus der publisher.json zurück. Funktioniert genauso wie `GET albumArtist`.
 
 Es muss entweder `name` (exakter Treffer, Groß-/Kleinschreibung egal) oder `discogsId` übergeben werden. Sind beide gesetzt, hat `discogsId` Vorrang.
 
-    GET /label?name=Warp Records
-    GET /label?discogsId=23528
+    GET /publisher?name=Warp Records
+    GET /publisher?discogsId=23528
 
 Der Endpunkt ist auch im Swagger/OpenAPI-Export (`target/generated-docs/openapi.json`) enthalten, genau wie `GET albumArtist`.
 

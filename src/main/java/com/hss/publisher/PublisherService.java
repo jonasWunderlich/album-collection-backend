@@ -1,4 +1,4 @@
-package com.hss.label;
+package com.hss.publisher;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,9 +29,9 @@ import java.util.Optional;
  * If the file does not exist (yet), the service starts empty and every lookup returns nothing.
  */
 @ApplicationScoped
-public class LabelService {
+public class PublisherService {
 
-    private static final Logger LOG = Logger.getLogger(LabelService.class);
+    private static final Logger LOG = Logger.getLogger(PublisherService.class);
 
     static final String FILE_NAME = "publisher.json";
     static final String NAME_FIELD = "name";
@@ -42,7 +42,7 @@ public class LabelService {
     private final Map<String, ObjectNode> byDiscogsId = new HashMap<>();
 
     @Inject
-    public LabelService(
+    public PublisherService(
             ObjectMapper objectMapper,
             @ConfigProperty(name = "publisher.json.path") Optional<String> externalPath) {
 
@@ -53,7 +53,7 @@ public class LabelService {
             } else {
                 try (InputStream is = getClass().getClassLoader().getResourceAsStream(FILE_NAME)) {
                     if (is == null) {
-                        LOG.warn(FILE_NAME + " not found on classpath; the /label endpoint will return 404 for every request. " +
+                        LOG.warn(FILE_NAME + " not found on classpath; the /publisher endpoint will return 404 for every request. " +
                                 "Set 'publisher.json.path' in application.properties to point to the file.");
                         root = objectMapper.createArrayNode();
                     } else {

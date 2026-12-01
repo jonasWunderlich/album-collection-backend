@@ -1,4 +1,4 @@
-package com.hss.label;
+package com.hss.publisher;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -11,20 +11,20 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class LabelServiceTest {
+class PublisherServiceTest {
 
     @TempDir
     Path tempDir;
 
-    private LabelService load(String json) throws IOException {
+    private PublisherService load(String json) throws IOException {
         Path file = tempDir.resolve("publisher.json");
         Files.writeString(file, json);
-        return new LabelService(new ObjectMapper(), Optional.of(file.toString()));
+        return new PublisherService(new ObjectMapper(), Optional.of(file.toString()));
     }
 
     @Test
     void findsLabelByNameAndDiscogsId() throws IOException {
-        LabelService service = load("""
+        PublisherService service = load("""
                 [
                   { "name": "Warp Records", "discogsId": 23528, "country": "UK" },
                   { "name": "Sub Pop", "discogsId": "1594" }
@@ -41,7 +41,7 @@ class LabelServiceTest {
 
     @Test
     void discogsIdTakesPrecedenceOverName() throws IOException {
-        LabelService service = load("""
+        PublisherService service = load("""
                 [ { "name": "Warp Records", "discogsId": 1 }, { "name": "Sub Pop", "discogsId": 2 } ]
                 """);
 
@@ -52,14 +52,14 @@ class LabelServiceTest {
 
     @Test
     void missingClasspathFileStartsEmpty() {
-        LabelService service = new LabelService(new ObjectMapper(), Optional.empty());
+        PublisherService service = new PublisherService(new ObjectMapper(), Optional.empty());
         assertEquals(0, service.size());
         assertTrue(service.find("Warp Records", null).isEmpty());
     }
 
     @Test
     void parsesRealEntry() throws IOException {
-        LabelService service = load("""
+        PublisherService service = load("""
                 [
                   {
                     "name": "1 + 2 Records",
