@@ -11,6 +11,8 @@ Diese Dateien werden in einer externen Build-Pipeline verarbeitet und an folgend
 
 - Die Label-Details liegen unter src/main/resources/***publisher.json***
 
+- Die Länder, Städte, Genres und Styles liegen unter src/main/resources/***countries.json, cities.json, genres.json, style.json***
+
 - Das Frontend liegt unter src/main/resources/META-INF/***index.html, style.css, main.js ...***
 
 Die Bilder welche für das Frontend noch benötigt werden werden in der schon genannten Pipeline direkt mit dem Server synchronisisert.
@@ -108,6 +110,25 @@ Es muss entweder `name` (exakter Treffer, Groß-/Kleinschreibung egal) oder `dis
 Der Endpunkt ist auch im Swagger/OpenAPI-Export (`target/generated-docs/openapi.json`) enthalten, genau wie `GET albumArtist`.
 
 Die Datei ist ein Array von Label-Objekten, gesucht wird über das Feld `name` bzw. `discogsId`. Zurückgegeben wird der Eintrag so, wie er in der JSON steht. Ohne Parameter kommt 400, ohne Treffer 404. Fehlt die publisher.json, startet die Anwendung trotzdem und der Endpunkt liefert immer 404.
+
+### GET country, city, genre, style
+
+Geben die Details eines Landes, einer Stadt, eines Genres oder eines Styles aus der jeweiligen JSON zurück. Funktionieren wie `GET publisher`, nur mit `name` und `key` statt `discogsId`.
+
+    GET /city?name=Osaka
+    GET /city?key=Osaka, Japan
+    GET /country?name=Germany
+    GET /country?iso=JP
+    GET /genre?name=Rock
+    GET /style?name=Experimental
+
+- Gesucht wird exakt, Groß-/Kleinschreibung egal. `key` hat Vorrang vor `name`. Ein `name` ohne Treffer wird auch als `key` probiert, `GET /city?name=Osaka, Japan` geht also auch.
+- Städtenamen können mehrdeutig sein. Mit `name` kommt der erste Treffer aus der Datei, mit `key` (z. B. `Portland, United Kingdom`) die konkrete Stadt.
+- Länder: `name` sucht in `code` (z. B. `Germany`) und in allen Sprachen des Objekts `name` (`{"en": "Germany"}`). Zusätzlich gibt es `iso` (z. B. `JP`) für das Feld `iso`, Vorrang vor `key` und `name`. Leere `iso`-Werte werden ignoriert.
+- Ohne Parameter kommt 400, ohne Treffer 404. Fehlt eine Datei, startet die Anwendung trotzdem und der Endpunkt liefert immer 404.
+- Die Endpunkte sind im Swagger/OpenAPI-Export enthalten.
+
+Die gemeinsame Logik liegt in `com.hss.common.JsonEntityCatalog`. Für einen weiteren Typ reicht eine kleine Service-Klasse (Dateiname, ggf. zusätzliche Suchfelder) und eine Resource.
 
 ## Swagger UI
 
