@@ -13,6 +13,8 @@ Diese Dateien werden in einer externen Build-Pipeline verarbeitet und an folgend
 
 - Die Länder, Städte, Genres und Styles liegen unter src/main/resources/***countries.json, cities.json, genres.json, style.json***
 
+- Die Welt-Übersicht liegt unter src/main/resources/***world.json***
+
 - Das Frontend liegt unter src/main/resources/META-INF/***index.html, style.css, main.js ...***
 
 Die Bilder welche für das Frontend noch benötigt werden werden in der schon genannten Pipeline direkt mit dem Server synchronisisert.
@@ -129,6 +131,14 @@ Geben die Details eines Landes, einer Stadt, eines Genres oder eines Styles aus 
 - Die Endpunkte sind im Swagger/OpenAPI-Export enthalten.
 
 Die gemeinsame Logik liegt in `com.hss.common.JsonEntityCatalog`. Für einen weiteren Typ reicht eine kleine Service-Klasse (Dateiname, ggf. zusätzliche Suchfelder) und eine Resource.
+
+### GET world
+
+Gibt die komplette world.json unverändert zurück.
+
+    GET /world
+
+Die Datei wird beim Start einmal geladen und auf gültiges JSON geprüft. Fehlt sie, startet die Anwendung trotzdem und der Endpunkt liefert 404. Der Endpunkt ist im Swagger/OpenAPI-Export enthalten.
 
 ## Swagger UI
 
