@@ -11,7 +11,7 @@ Diese Dateien werden in einer externen Build-Pipeline verarbeitet und an folgend
 
 - Die Label-Details liegen unter src/main/resources/***publisher.json***
 
-- Die Länder, Städte, Genres und Styles liegen unter src/main/resources/***countries.json, cities.json, genres.json, style.json***
+- Die Länder, Städte, Genres und Styles liegen unter src/main/resources/***countries.json, cities.json, genres.json, styles.json***
 
 - Die Welt-Übersicht liegt unter src/main/resources/***world.json***
 
