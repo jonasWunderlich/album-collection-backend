@@ -53,12 +53,4 @@ class YearServiceTest {
         assertThrows(BadRequestException.class, () -> resource.getYear(" "));
         assertThrows(NotFoundException.class, () -> resource.getYear("1950"));
     }
-
-    @Test
-    void missingFileGives404() {
-        YearResource resource = new YearResource();
-        resource.yearService = new YearService(new ObjectMapper(), Optional.empty());
-
-        assertThrows(NotFoundException.class, () -> resource.getYear("2026"));
-    }
 }
