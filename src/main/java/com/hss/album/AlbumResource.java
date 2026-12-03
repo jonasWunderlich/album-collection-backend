@@ -45,28 +45,28 @@ public class AlbumResource {
             @Parameter(description = "Filter by text string (contains, case-insensitive)")
             @QueryParam("search") String search,
 
-            @Parameter(description = "Filter by artist name (contains, case-insensitive)")
+            @Parameter(description = "Filter by artist name (exact match, case-insensitive)")
             @QueryParam("artist") String artist,
 
-            @Parameter(description = "Filter by album artist (contains in array, case-insensitive)")
+            @Parameter(description = "Filter by album artist (exact match on an array element, case-insensitive)")
             @QueryParam("albumArtist") String albumArtist,
 
-            @Parameter(description = "Filter by album title (contains, case-insensitive)")
+            @Parameter(description = "Filter by album title (exact match, case-insensitive)")
             @QueryParam("title") String title,
 
-            @Parameter(description = "Filter by country (contains, case-insensitive)")
+            @Parameter(description = "Filter by country (exact match, case-insensitive)")
             @QueryParam("country") String country,
 
-            @Parameter(description = "Filter by city (contains, case-insensitive)")
+            @Parameter(description = "Filter by city (exact match, case-insensitive)")
             @QueryParam("city") String city,
 
-            @Parameter(description = "Filter by genre (contains in array, case-insensitive)")
+            @Parameter(description = "Filter by genre (exact match on an array element, case-insensitive)")
             @QueryParam("genre") String genre,
 
-            @Parameter(description = "Filter by style (contains in array, case-insensitive)")
+            @Parameter(description = "Filter by style (exact match on an array element, case-insensitive)")
             @QueryParam("style") String style,
 
-            @Parameter(description = "Filter by publisher (contains in array, case-insensitive)")
+            @Parameter(description = "Filter by publisher (exact match on an array element, case-insensitive)")
             @QueryParam("publisher") String publisher,
 
             // ---- Boolean filters ----
