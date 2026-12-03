@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Loads style.json on startup and provides lookups by name or key
+ * Loads styles.json on startup and provides lookups by name or key
  * (see {@link JsonEntityCatalog}).
  * <p>
  * {@code @Singleton} instead of {@code @ApplicationScoped}: the catalog has no no-args constructor, so it cannot be proxied.
@@ -18,12 +18,12 @@ import java.util.Optional;
 @Singleton
 public class StyleService extends JsonEntityCatalog {
 
-    static final String FILE_NAME = "style.json";
+    static final String FILE_NAME = "styles.json";
 
     @Inject
     public StyleService(
             ObjectMapper objectMapper,
-            @ConfigProperty(name = "style.json.path") Optional<String> externalPath) {
+            @ConfigProperty(name = "styles.json.path") Optional<String> externalPath) {
         super(objectMapper, FILE_NAME, externalPath, Map.of());
     }
 }

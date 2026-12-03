@@ -19,7 +19,7 @@ class StyleServiceTest {
     Path tempDir;
 
     private StyleService load(String json) throws IOException {
-        Path file = tempDir.resolve("style.json");
+        Path file = tempDir.resolve("styles.json");
         Files.writeString(file, json);
         return new StyleService(new ObjectMapper(), Optional.of(file.toString()));
     }

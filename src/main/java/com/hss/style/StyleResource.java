@@ -26,7 +26,7 @@ public class StyleResource {
     @GET
     @Operation(
             summary = "Get style details",
-            description = "Returns the details of a style from style.json. " +
+            description = "Returns the details of a style from styles.json. " +
                     "One of 'name' or 'key' must be given; 'key' takes precedence if both are set." +
                     " A name that matches no entry is also tried as key."
     )

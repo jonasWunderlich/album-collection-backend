@@ -19,7 +19,7 @@ import java.util.Optional;
 
 /**
  * Base class for detail lookups backed by a JSON file that contains an array of entity objects
- * (countries.json, cities.json, genres.json, style.json, ...).
+ * (countries.json, cities.json, genres.json, styles.json, ...).
  * <p>
  * Entries are kept as raw JSON objects so that all details contained in the file are returned
  * unchanged, without having to mirror every field in a Java class. By default every entry is indexed by
