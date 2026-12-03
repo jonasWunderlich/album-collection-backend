@@ -15,6 +15,8 @@ Diese Dateien werden in einer externen Build-Pipeline verarbeitet und an folgend
 
 - Die Welt-Übersicht liegt unter src/main/resources/***world.json***
 
+- Die Jahre und Jahrzehnte liegen unter src/main/resources/***year.json, decade.json***
+
 - Das Frontend liegt unter src/main/resources/META-INF/***index.html, style.css, main.js ...***
 
 Die Bilder welche für das Frontend noch benötigt werden werden in der schon genannten Pipeline direkt mit dem Server synchronisisert.
@@ -139,6 +141,19 @@ Gibt die komplette world.json unverändert zurück.
     GET /world
 
 Die Datei wird beim Start einmal geladen und auf gültiges JSON geprüft. Fehlt sie, startet die Anwendung trotzdem und der Endpunkt liefert 404. Der Endpunkt ist im Swagger/OpenAPI-Export enthalten.
+
+### GET year, decade
+
+Geben den Eintrag aus year.json bzw. decade.json zurück, dessen Feld `year` bzw. `decade` passt.
+
+    GET /year?year=2026
+    GET /decade?decade=1980
+    GET /decade?decade=1980s
+
+- Der Wert darf in der Datei als Zahl (`"year": 2026`) oder als Text (`"year": "2026"`) stehen.
+- Bei `decade` wird ein angehängtes `s` ignoriert, falls es ohne nichts findet.
+- Ohne Parameter kommt 400, ohne Treffer 404. Fehlt eine Datei, startet die Anwendung trotzdem und der Endpunkt liefert immer 404.
+- Die Endpunkte sind im Swagger/OpenAPI-Export enthalten.
 
 ## Swagger UI
 
