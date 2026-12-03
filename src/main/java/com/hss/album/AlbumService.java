@@ -67,32 +67,28 @@ public class AlbumService {
         if (p.search != null)
             stream = stream.filter(a -> matchesSearch(a, p.search));
 
-        // ---- String filters (contains, case-insensitive) ----
+        // ---- String filters (exact match, case-insensitive; list fields match whole elements) ----
         if (p.artist != null)
-            stream = stream.filter(a -> containsIgnoreCase(a.artist, p.artist));
+            stream = stream.filter(a -> equalsIgnoreCase(a.artist, p.artist));
         if (p.albumArtist != null)
             stream = stream.filter(a -> {
                 if (a.albumArtist != null && !a.albumArtist.isEmpty()) {
-                    return a.albumArtist.stream()
-                            .anyMatch(v -> v != null && v.equalsIgnoreCase(p.albumArtist.trim()));
+                    return anyEqualsIgnoreCase(a.albumArtist, p.albumArtist);
                 }
-                return a.artist != null && containsIgnoreCase(a.artist, p.albumArtist.trim());
+                return equalsIgnoreCase(a.artist, p.albumArtist);
             });
         if (p.title != null)
-            stream = stream.filter(a -> containsIgnoreCase(a.title, p.title));
+            stream = stream.filter(a -> equalsIgnoreCase(a.title, p.title));
         if (p.country != null)
-            stream = stream.filter(a -> containsIgnoreCase(a.country, p.country));
+            stream = stream.filter(a -> equalsIgnoreCase(a.country, p.country));
         if (p.city != null)
-            stream = stream.filter(a -> containsIgnoreCase(a.city, p.city));
+            stream = stream.filter(a -> equalsIgnoreCase(a.city, p.city));
         if (p.genre != null)
-            stream = stream.filter(a -> a.genre != null &&
-                    a.genre.stream().anyMatch(v -> containsIgnoreCase(v, p.genre)));
+            stream = stream.filter(a -> anyEqualsIgnoreCase(a.genre, p.genre));
         if (p.style != null)
-            stream = stream.filter(a -> a.style != null &&
-                    a.style.stream().anyMatch(v -> containsIgnoreCase(v, p.style)));
+            stream = stream.filter(a -> anyEqualsIgnoreCase(a.style, p.style));
         if (p.publisher != null)
-            stream = stream.filter(a -> a.publisher != null &&
-                    a.publisher.stream().anyMatch(v -> containsIgnoreCase(v, p.publisher)));
+            stream = stream.filter(a -> anyEqualsIgnoreCase(a.publisher, p.publisher));
 
         // ---- Boolean filters ----
         if (p.reissue != null)
@@ -193,9 +189,13 @@ public class AlbumService {
     // Helpers
     // -------------------------------------------------------------------------
 
-    private static boolean containsIgnoreCase(String value, String query) {
-        if (value == null) return false;
-        return value.toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT));
+    private static boolean equalsIgnoreCase(String value, String query) {
+        if (value == null || query == null) return false;
+        return value.trim().toLowerCase(Locale.ROOT).equals(query.trim().toLowerCase(Locale.ROOT));
+    }
+
+    private static boolean anyEqualsIgnoreCase(List<String> values, String query) {
+        return values != null && values.stream().anyMatch(v -> equalsIgnoreCase(v, query));
     }
 
     private static Comparator<Album> buildComparator(String sortBy) {
