@@ -23,7 +23,7 @@ public class AlbumResource {
     @Operation(
             summary = "Get albums",
             description = "Returns a paginated, filterable and sortable list of albums. " +
-                    "Albums with hidden=true are always excluded."
+                    "Albums with hidden=true are always excluded. Invalid parameters (negative page, malformed dates) return 400."
     )
     public PagedResponse<Album> getAlbums(
 
@@ -31,11 +31,11 @@ public class AlbumResource {
             @Parameter(description = "Page index (0-based)")
             @QueryParam("page") @DefaultValue("0") int page,
 
-            @Parameter(description = "Page size")
+            @Parameter(description = "Page size (at most " + AlbumService.MAX_PAGE_SIZE + "; larger values are reduced to it)")
             @QueryParam("size") @DefaultValue("20") int size,
 
             // ---- Sorting ----
-            @Parameter(description = "Sort field: artist | albumArtist | title | releaseYear | releaseDate | addedDate | lastPlayedDate | country | city | rating")
+            @Parameter(description = "Sort field: artist | albumArtist | title | releaseYear | releaseDate | addedDate | lastPlayedDate | country | city | rating | popularity")
             @QueryParam("sortBy") String sortBy,
 
             @Parameter(description = "Sort direction: asc | desc (default: asc)")
@@ -158,6 +158,8 @@ public class AlbumResource {
         params.releaseDateTo = releaseDateTo;
         params.addedDateFrom = addedDateFrom;
         params.addedDateTo = addedDateTo;
+        params.lastPlayedDateFrom = lastPlayedDateFrom;
+        params.lastPlayedDateTo = lastPlayedDateTo;
         params.rating = rating;
         params.ratingMin = ratingMin;
         params.ratingMax = ratingMax;

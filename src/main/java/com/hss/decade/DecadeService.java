@@ -1,5 +1,6 @@
 package com.hss.decade;
 
+import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.hss.common.JsonEntityCatalog;
@@ -17,6 +18,7 @@ import java.util.Optional;
  * <p>
  * {@code @Singleton} instead of {@code @ApplicationScoped}: the catalog has no no-args constructor, so it cannot be proxied.
  */
+@Startup
 @Singleton
 public class DecadeService extends JsonEntityCatalog {
 

@@ -1,11 +1,13 @@
 package com.hss.artist;
 
+import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.jboss.logging.Logger;
 
 import java.io.File;
 import java.io.IOException;
@@ -27,8 +29,11 @@ import java.util.Optional;
  * The file is an array of artist objects: {@code [ { "name": "...", "genres": [...], ... }, ... ]}.
  * The lookup by id uses the optional {@code discogsId} field of an entry.
  */
+@Startup
 @ApplicationScoped
 public class AlbumArtistService {
+
+    private static final Logger LOG = Logger.getLogger(AlbumArtistService.class);
 
     static final String NAME_FIELD = "name";
     static final String DISCOGS_ID_FIELD = "discogsId";
@@ -51,10 +56,12 @@ public class AlbumArtistService {
                 // Default: load from classpath resource
                 try (InputStream is = getClass().getClassLoader().getResourceAsStream("albumArtists.json")) {
                     if (is == null) {
-                        throw new IllegalStateException("albumArtists.json not found on classpath. " +
+                        LOG.warn("albumArtists.json not found on classpath; the /albumArtist endpoint will return 404 for every request. " +
                                 "Set 'albumArtists.json.path' in application.properties to point to the file.");
+                        root = objectMapper.createArrayNode();
+                    } else {
+                        root = objectMapper.readTree(is);
                     }
-                    root = objectMapper.readTree(is);
                 }
             }
             this.artists = Collections.unmodifiableList(toEntries(root));

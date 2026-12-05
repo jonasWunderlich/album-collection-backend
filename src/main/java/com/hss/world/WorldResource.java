@@ -5,6 +5,10 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.CacheControl;
+import jakarta.ws.rs.HeaderParam;
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.EntityTag;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
@@ -33,9 +37,59 @@ public class WorldResource {
     @APIResponse(responseCode = "200", description = "Complete content of world.json",
             content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
     @APIResponse(responseCode = "404", description = "world.json is not available")
-    public Response getWorld() {
+    @APIResponse(responseCode = "304", description = "world.json has not changed since the ETag sent in If-None-Match")
+    public Response getWorld(@HeaderParam(HttpHeaders.IF_NONE_MATCH) String ifNoneMatch,
+                             @HeaderParam(HttpHeaders.ACCEPT_ENCODING) String acceptEncoding) {
         byte[] content = worldService.content()
                 .orElseThrow(() -> new NotFoundException("world.json not available."));
-        return Response.ok(content, MediaType.APPLICATION_JSON_TYPE).build();
+        EntityTag etag = new EntityTag(worldService.etag());
+        CacheControl cacheControl = new CacheControl();
+        cacheControl.setNoCache(true); // may be cached, but must be revalidated with the ETag
+
+        if (matches(ifNoneMatch, etag)) {
+            return Response.notModified(etag).cacheControl(cacheControl).build();
+        }
+        if (acceptsGzip(acceptEncoding)) {
+            // pre-compressed on startup; the Content-Encoding header keeps Quarkus from compressing it again
+            return Response.ok(worldService.gzippedContent().orElseThrow(), MediaType.APPLICATION_JSON_TYPE)
+                    .header(HttpHeaders.CONTENT_ENCODING, "gzip")
+                    .header(HttpHeaders.VARY, HttpHeaders.ACCEPT_ENCODING)
+                    .tag(etag)
+                    .cacheControl(cacheControl)
+                    .build();
+        }
+        return Response.ok(content, MediaType.APPLICATION_JSON_TYPE)
+                .header(HttpHeaders.VARY, HttpHeaders.ACCEPT_ENCODING)
+                .tag(etag)
+                .cacheControl(cacheControl)
+                .build();
+    }
+
+    /** True if the Accept-Encoding header allows gzip (and does not exclude it with q=0). */
+    static boolean acceptsGzip(String acceptEncoding) {
+        if (acceptEncoding == null) return false;
+        for (String part : acceptEncoding.split(",")) {
+            String[] tokens = part.trim().split(";");
+            if (tokens[0].trim().equalsIgnoreCase("gzip")) {
+                for (int i = 1; i < tokens.length; i++) {
+                    String t = tokens[i].trim().replace(" ", "");
+                    if (t.equals("q=0") || t.matches("q=0\\.0*")) return false;
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True if the If-None-Match header lists the given tag (weak or strong) or is "*". */
+    static boolean matches(String ifNoneMatch, EntityTag etag) {
+        if (ifNoneMatch == null || ifNoneMatch.isBlank()) return false;
+        String quoted = "\"" + etag.getValue() + "\"";
+        for (String candidate : ifNoneMatch.split(",")) {
+            String c = candidate.trim();
+            if (c.startsWith("W/")) c = c.substring(2);
+            if (c.equals("*") || c.equals(quoted)) return true;
+        }
+        return false;
     }
 }

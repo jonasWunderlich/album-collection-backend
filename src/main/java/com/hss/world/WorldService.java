@@ -1,16 +1,22 @@
 package com.hss.world;
 
+import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Optional;
+import java.util.zip.GZIPOutputStream;
 
 /**
  * Loads world.json once on startup and keeps it as raw bytes, so the endpoint can return
@@ -19,6 +25,7 @@ import java.util.Optional;
  * The content is parsed once to make sure it is valid JSON. If the file does not exist (yet),
  * the service starts empty and the endpoint returns 404.
  */
+@Startup
 @Singleton
 public class WorldService {
 
@@ -27,6 +34,8 @@ public class WorldService {
     static final String FILE_NAME = "world.json";
 
     private final byte[] content;
+    private final String etag;
+    private final byte[] gzipped;
 
     @Inject
     public WorldService(
@@ -51,6 +60,8 @@ public class WorldService {
                 objectMapper.readTree(bytes); // fail fast on invalid JSON
             }
             this.content = bytes;
+            this.etag = bytes == null ? null : etagOf(bytes);
+            this.gzipped = bytes == null ? null : gzip(bytes);
         } catch (IOException e) {
             throw new RuntimeException("Failed to load " + FILE_NAME, e);
         }
@@ -61,5 +72,37 @@ public class WorldService {
      */
     public Optional<byte[]> content() {
         return Optional.ofNullable(content);
+    }
+
+    /**
+     * Entity tag of the content (hash of the file), or null if the file is missing.
+     * Lets clients revalidate their cached copy instead of downloading the file again.
+     */
+    public String etag() {
+        return etag;
+    }
+
+    /**
+     * The complete world.json gzip-compressed once on startup, so it does not have to be compressed per request.
+     */
+    public Optional<byte[]> gzippedContent() {
+        return Optional.ofNullable(gzipped);
+    }
+
+    private static byte[] gzip(byte[] bytes) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(bytes.length / 4);
+        try (GZIPOutputStream gz = new GZIPOutputStream(out)) {
+            gz.write(bytes);
+        }
+        return out.toByteArray();
+    }
+
+    private static String etagOf(byte[] bytes) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(bytes);
+            return HexFormat.of().formatHex(hash, 0, 16);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

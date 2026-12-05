@@ -3,38 +3,80 @@ package com.hss.album;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hss.common.PagedResponse;
+import io.quarkus.runtime.Startup;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.jboss.logging.Logger;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
+import java.util.function.Predicate;
 
 /**
- ** Loads library.json on startup and provides filtering, sorting and pagination.
+ * Loads library.json on startup and provides filtering, sorting and pagination.
+ * <p>
+ * Everything that does not depend on the request is computed once while loading, so a request only
+ * compares prepared values:
+ * <ul>
+ *   <li>hidden albums are dropped right away,</li>
+ *   <li>every album gets a lower-case search text and lower-case filter values,</li>
+ *   <li>release, added and last played dates are parsed once (stored as epoch days),</li>
+ *   <li>indexes map each artist, country, city, genre, style and publisher to its albums,</li>
+ *   <li>the albums are sorted once per sort field and direction, the first time that sort is requested.</li>
+ * </ul>
+ * Repeated strings (countries, genres, labels, ...) are shared between albums, which keeps the
+ * additional memory small.
  */
+@Startup
 @ApplicationScoped
 public class AlbumService {
-    
-    private final List<Album> albums;
-    private static final DateTimeFormatter TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private static final Logger LOG = Logger.getLogger(AlbumService.class);
+
+    /** Requests for larger pages are cut down to this size. */
+    public static final int MAX_PAGE_SIZE = 1000;
+
+    /** Use a pre-sorted list instead of sorting the index hits once they make up more than 1/N of all albums. */
+    private static final int PRESORTED_THRESHOLD_DIVISOR = 8;
+
+    /** Visible albums (hidden=true removed) in file order, with their prepared values. */
+    private final List<Entry> entries;
+
+    private final Map<String, List<Entry>> byArtist;
+    private final Map<String, List<Entry>> byCountry;
+    private final Map<String, List<Entry>> byCity;
+    private final Map<String, List<Entry>> byGenre;
+    private final Map<String, List<Entry>> byStyle;
+    private final Map<String, List<Entry>> byPublisher;
+
+    /** "field:asc" / "field:desc" → all albums in that order, same order as a stable per-request sort. */
+    private final Map<String, List<Entry>> sorted = new ConcurrentHashMap<>();
 
     @Inject
     public AlbumService(
             ObjectMapper objectMapper,
             @ConfigProperty(name = "library.json.path") Optional<String> externalPath) {
 
+        List<Album> loaded;
         try {
-            List<Album> loaded;
             if (externalPath.isPresent() && !externalPath.get().isBlank()) {
                 // Allow overriding via config property (useful for integration tests / different envs)
                 loaded = objectMapper.readValue(new File(externalPath.get()), new TypeReference<>() {});
@@ -48,155 +90,250 @@ public class AlbumService {
                     loaded = objectMapper.readValue(is, new TypeReference<>() {});
                 }
             }
-            this.albums = loaded;
         } catch (IOException e) {
             throw new RuntimeException("Failed to load library.json", e);
         }
+
+        Map<String, String> pool = new HashMap<>();
+        List<Entry> visible = new ArrayList<>(loaded.size());
+        for (Album album : loaded) {
+            if (album != null && !Boolean.TRUE.equals(album.hidden)) {
+                shareStrings(album, pool);
+                visible.add(new Entry(album, pool));
+            }
+        }
+        this.entries = Collections.unmodifiableList(visible);
+
+        this.byArtist = index(e -> single(e.artist));
+        this.byCountry = index(e -> single(e.country));
+        this.byCity = index(e -> single(e.city));
+        this.byGenre = index(e -> e.genres);
+        this.byStyle = index(e -> e.styles);
+        this.byPublisher = index(e -> e.publishers);
+
+        LOG.infof("Loaded %d albums from library.json (%d visible)", loaded.size(), entries.size());
     }
 
     /**
      * Applies all filters, sorts, and paginates the album list.
+     *
+     * @throws BadRequestException if a parameter is invalid (negative page, malformed date)
      */
     public PagedResponse<Album> getAlbums(AlbumFilterParams p) {
+        if (p.page < 0) {
+            throw new BadRequestException("'page' must not be negative.");
+        }
+        if (p.size < 0) {
+            throw new BadRequestException("'size' must not be negative.");
+        }
+        int size = Math.min(p.size, MAX_PAGE_SIZE);
 
-        Stream<Album> stream = albums.stream()
-                // --- Always hide hidden albums ---
-                .filter(a -> !Boolean.TRUE.equals(a.hidden));
+        Predicate<Entry> filter = buildFilter(p);
+        Source source = chooseSource(p);
 
-        // ---- Global Search Filter ----
-        if (p.search != null)
-            stream = stream.filter(a -> matchesSearch(a, p.search));
+        // ---- Collect only the requested page, count the rest ----
+        long fromIndex = (long) p.page * size;
+        long toIndex = fromIndex + size;
+        List<Album> page = new ArrayList<>(Math.min(size, 64));
+        long total = 0;
+
+        if (source.sorted) {
+            for (Entry e : source.entries) {
+                if (filter.test(e)) {
+                    if (total >= fromIndex && total < toIndex) page.add(e.album);
+                    total++;
+                }
+            }
+        } else {
+            // Few index hits: filter them and sort the remaining ones
+            List<Entry> matches = new ArrayList<>();
+            for (Entry e : source.entries) {
+                if (filter.test(e)) matches.add(e);
+            }
+            matches.sort(Comparator.comparing(e -> e.album, sortComparator(p)));
+            total = matches.size();
+            for (long i = fromIndex; i < Math.min(toIndex, total); i++) {
+                page.add(matches.get((int) i).album);
+            }
+        }
+
+        return new PagedResponse<>(page, p.page, size, total);
+    }
+
+    // -------------------------------------------------------------------------
+    // Candidate selection
+    // -------------------------------------------------------------------------
+
+    private record Source(List<Entry> entries, boolean sorted) {}
+
+    /**
+     * Picks the smallest list of candidates that the filters allow: the smallest index hit list of the
+     * exact-match filters, or all albums. If a sort is requested and the hits are many, the pre-sorted
+     * list is scanned instead, so nothing has to be sorted per request.
+     */
+    private Source chooseSource(AlbumFilterParams p) {
+        List<Entry> smallest = null;
+        smallest = smaller(smallest, byArtist, p.artist);
+        smallest = smaller(smallest, byCountry, p.country);
+        smallest = smaller(smallest, byCity, p.city);
+        smallest = smaller(smallest, byGenre, p.genre);
+        smallest = smaller(smallest, byStyle, p.style);
+        smallest = smaller(smallest, byPublisher, p.publisher);
+        // albumArtist and title have no index: albumArtist falls back to the artist field, titles are unique
+
+        List<Entry> sorted = presorted(p);
+        if (sorted == null) {
+            return new Source(smallest != null ? smallest : entries, true);
+        }
+        if (smallest != null && smallest.size() <= entries.size() / PRESORTED_THRESHOLD_DIVISOR) {
+            return new Source(smallest, false);
+        }
+        return new Source(sorted, true);
+    }
+
+    private static List<Entry> smaller(List<Entry> current, Map<String, List<Entry>> index, String query) {
+        if (query == null) return current;
+        List<Entry> hits = index.getOrDefault(normalize(query), List.of());
+        return current == null || hits.size() < current.size() ? hits : current;
+    }
+
+    /** All albums in the requested order (computed on first use), or null if no known sort field is given. */
+    private List<Entry> presorted(AlbumFilterParams p) {
+        if (p.sortBy == null || buildComparator(p.sortBy) == null) return null;
+        boolean desc = "desc".equalsIgnoreCase(p.sortDir);
+        return sorted.computeIfAbsent(p.sortBy + (desc ? ":desc" : ":asc"), k -> {
+            List<Entry> list = new ArrayList<>(entries);
+            list.sort(Comparator.comparing(e -> e.album, sortComparator(p)));
+            return Collections.unmodifiableList(list);
+        });
+    }
+
+    private static Comparator<Album> sortComparator(AlbumFilterParams p) {
+        Comparator<Album> comparator = p.sortBy != null ? buildComparator(p.sortBy) : null;
+        if (comparator == null) {
+            return (a, b) -> 0; // keep file order
+        }
+        return "desc".equalsIgnoreCase(p.sortDir) ? comparator.reversed() : comparator;
+    }
+
+    // -------------------------------------------------------------------------
+    // Filters
+    // -------------------------------------------------------------------------
+
+    private static Predicate<Entry> buildFilter(AlbumFilterParams p) {
+        List<Predicate<Entry>> filters = new ArrayList<>();
+
+        // ---- Global Search Filter: every word must occur somewhere (AND) ----
+        if (p.search != null && !p.search.isBlank()) {
+            String[] keywords = normalize(p.search).split("\\s+");
+            filters.add(e -> {
+                for (String keyword : keywords) {
+                    if (!e.searchText.contains(keyword)) return false;
+                }
+                return true;
+            });
+        }
 
         // ---- String filters (exact match, case-insensitive; list fields match whole elements) ----
-        if (p.artist != null)
-            stream = stream.filter(a -> equalsIgnoreCase(a.artist, p.artist));
-        if (p.albumArtist != null)
-            stream = stream.filter(a -> {
-                if (a.albumArtist != null && !a.albumArtist.isEmpty()) {
-                    return anyEqualsIgnoreCase(a.albumArtist, p.albumArtist);
-                }
-                return equalsIgnoreCase(a.artist, p.albumArtist);
-            });
-        if (p.title != null)
-            stream = stream.filter(a -> equalsIgnoreCase(a.title, p.title));
-        if (p.country != null)
-            stream = stream.filter(a -> equalsIgnoreCase(a.country, p.country));
-        if (p.city != null)
-            stream = stream.filter(a -> equalsIgnoreCase(a.city, p.city));
-        if (p.genre != null)
-            stream = stream.filter(a -> anyEqualsIgnoreCase(a.genre, p.genre));
-        if (p.style != null)
-            stream = stream.filter(a -> anyEqualsIgnoreCase(a.style, p.style));
-        if (p.publisher != null)
-            stream = stream.filter(a -> anyEqualsIgnoreCase(a.publisher, p.publisher));
+        if (p.artist != null) {
+            String q = normalize(p.artist);
+            filters.add(e -> q.equals(e.artist));
+        }
+        if (p.albumArtist != null) {
+            String q = normalize(p.albumArtist);
+            filters.add(e -> e.albumArtists.isEmpty() ? q.equals(e.artist) : e.albumArtists.contains(q));
+        }
+        if (p.title != null) {
+            String q = p.title.trim();
+            filters.add(e -> e.album.title != null && e.album.title.trim().equalsIgnoreCase(q));
+        }
+        if (p.country != null) {
+            String q = normalize(p.country);
+            filters.add(e -> q.equals(e.country));
+        }
+        if (p.city != null) {
+            String q = normalize(p.city);
+            filters.add(e -> q.equals(e.city));
+        }
+        if (p.genre != null) {
+            String q = normalize(p.genre);
+            filters.add(e -> e.genres.contains(q));
+        }
+        if (p.style != null) {
+            String q = normalize(p.style);
+            filters.add(e -> e.styles.contains(q));
+        }
+        if (p.publisher != null) {
+            String q = normalize(p.publisher);
+            filters.add(e -> e.publishers.contains(q));
+        }
 
         // ---- Boolean filters ----
-        if (p.reissue != null)
-            stream = stream.filter(a -> p.reissue.equals(a.reissue));
-        if (p.fan != null)
-            stream = stream.filter(a -> p.fan.equals(a.fan));
-        if (p.favorite != null)
-            stream = stream.filter(a -> p.favorite.equals(a.favorite));
-        if (p.owned != null)
-            stream = stream.filter(a -> p.owned.equals(a.owned));
-        if (p.tino != null)
-            stream = stream.filter(a -> p.tino.equals(a.tino));
-        if (p.wire != null)
-            stream = stream.filter(a -> p.wire.equals(a.wire));
-        if (p.wishlist != null)
-            stream = stream.filter(a -> p.wishlist.equals(a.wishlist));
-        if (p.hasVideo != null)
-            stream = stream.filter(a -> a.urlVideo != null);
+        if (p.reissue != null) filters.add(e -> p.reissue.equals(e.album.reissue));
+        if (p.fan != null) filters.add(e -> p.fan.equals(e.album.fan));
+        if (p.favorite != null) filters.add(e -> p.favorite.equals(e.album.favorite));
+        if (p.owned != null) filters.add(e -> p.owned.equals(e.album.owned));
+        if (p.tino != null) filters.add(e -> p.tino.equals(e.album.tino));
+        if (p.wire != null) filters.add(e -> p.wire.equals(e.album.wire));
+        if (p.wishlist != null) filters.add(e -> p.wishlist.equals(e.album.wishlist));
+        if (p.hasVideo != null) filters.add(e -> e.album.urlVideo != null);
 
-        // ---- Year filter ----
-        if (p.releaseYear != null)
-            stream = stream.filter(a -> p.releaseYear.equals(a.releaseYear));
-
-        // ---- Year filter ----
+        // ---- Year / decade filters ----
+        if (p.releaseYear != null) filters.add(e -> p.releaseYear.equals(e.album.releaseYear));
         if (p.decade != null) {
-            stream = stream.filter(a -> a.releaseYear != null && p.decade.equals((a.releaseYear / 10) * 10));
+            filters.add(e -> e.album.releaseYear != null && p.decade.equals((e.album.releaseYear / 10) * 10));
         }
 
         // ---- Date range filters ----
-        if (p.releaseDateFrom != null) {
-            LocalDate from = LocalDate.parse(p.releaseDateFrom);
-            stream = stream.filter(a -> a.releaseDate != null &&
-                    !LocalDate.parse(a.releaseDate).isBefore(from));
-        }
-        if (p.releaseDateTo != null) {
-            LocalDate to = LocalDate.parse(p.releaseDateTo);
-            stream = stream.filter(a -> a.releaseDate != null &&
-                    !LocalDate.parse(a.releaseDate).isAfter(to));
-        }
-        if (p.addedDateFrom != null) {
-            LocalDate from = LocalDate.parse(p.addedDateFrom);
-            stream = stream.filter(a -> a.addedDate != null &&
-                    !LocalDateTime.parse(a.addedDate, TIMESTAMP_FORMATTER).toLocalDate().isBefore(from));
-        }
-        if (p.addedDateTo != null) {
-            LocalDate to = LocalDate.parse(p.addedDateTo);
-            stream = stream.filter(a -> a.addedDate != null &&
-                    !LocalDateTime.parse(a.addedDate, TIMESTAMP_FORMATTER).toLocalDate().isAfter(to));
-        }
-        if (p.lastPlayedDateFrom != null) {
-            LocalDate from = LocalDate.parse(p.lastPlayedDateFrom);
-            stream = stream.filter(a -> a.lastPlayedDate != null &&
-                    !LocalDateTime.parse(a.lastPlayedDate, TIMESTAMP_FORMATTER).toLocalDate().isBefore(from));
-        }
-        if (p.lastPlayedDateTo != null) {
-            LocalDate to = LocalDate.parse(p.lastPlayedDateTo);
-            stream = stream.filter(a -> a.lastPlayedDate != null &&
-                    !LocalDateTime.parse(a.lastPlayedDate, TIMESTAMP_FORMATTER).toLocalDate().isAfter(to));
-        }
+        addDateRange(filters, "releaseDate", p.releaseDateFrom, p.releaseDateTo, e -> e.releaseDate);
+        addDateRange(filters, "addedDate", p.addedDateFrom, p.addedDateTo, e -> e.addedDate);
+        addDateRange(filters, "lastPlayedDate", p.lastPlayedDateFrom, p.lastPlayedDateTo, e -> e.lastPlayedDate);
 
         // ---- Rating filters (exact value takes precedence over range) ----
         if (p.rating != null) {
             if (p.rating == 0) {
-                stream = stream.filter(a -> a.rating == null || a.rating == 0);
+                filters.add(e -> e.album.rating == null || e.album.rating == 0);
             } else {
-                stream = stream.filter(a -> p.rating.equals(a.rating));
+                filters.add(e -> p.rating.equals(e.album.rating));
             }
         } else {
-            if (p.ratingMin != null)
-                stream = stream.filter(a -> a.rating != null && a.rating >= p.ratingMin);
-            if (p.ratingMax != null)
-                stream = stream.filter(a -> a.rating != null && a.rating <= p.ratingMax);
+            if (p.ratingMin != null) filters.add(e -> e.album.rating != null && e.album.rating >= p.ratingMin);
+            if (p.ratingMax != null) filters.add(e -> e.album.rating != null && e.album.rating <= p.ratingMax);
         }
 
-        // ---- Sorting ----
-        if (p.sortBy != null) {
-            Comparator<Album> comparator = buildComparator(p.sortBy);
-            if (comparator != null) {
-                if ("desc".equalsIgnoreCase(p.sortDir)) {
-                    comparator = comparator.reversed();
-                }
-                stream = stream.sorted(comparator);
+        Predicate<Entry>[] all = filters.toArray(Predicate[]::new);
+        return e -> {
+            for (Predicate<Entry> f : all) {
+                if (!f.test(e)) return false;
             }
+            return true;
+        };
+    }
+
+    private static void addDateRange(List<Predicate<Entry>> filters, String name, String from, String to,
+                                     ToIntFunction<Entry> date) {
+        // missing dates are NO_DATE (Integer.MIN_VALUE) and therefore never match
+        if (from != null) {
+            int f = parseParam(name + "From", from);
+            filters.add(e -> date.applyAsInt(e) != NO_DATE && date.applyAsInt(e) >= f);
         }
+        if (to != null) {
+            int t = parseParam(name + "To", to);
+            filters.add(e -> date.applyAsInt(e) != NO_DATE && date.applyAsInt(e) <= t);
+        }
+    }
 
-        // ---- Collect then paginate ----
-        List<Album> filtered = stream.toList();
-        long total = filtered.size();
-
-        int fromIndex = Math.min(p.page * p.size, (int) total);
-        int toIndex   = Math.min(fromIndex + p.size, (int) total);
-        List<Album> page = filtered.subList(fromIndex, toIndex);
-
-        return new PagedResponse<>(page, p.page, p.size, total);
+    private static int parseParam(String name, String value) {
+        try {
+            return (int) LocalDate.parse(value.trim()).toEpochDay();
+        } catch (DateTimeParseException e) {
+            throw new BadRequestException("'" + name + "' must be a date in the form yyyy-MM-dd.");
+        }
     }
 
     // -------------------------------------------------------------------------
-    // Helpers
+    // Sorting
     // -------------------------------------------------------------------------
-
-    private static boolean equalsIgnoreCase(String value, String query) {
-        if (value == null || query == null) return false;
-        return value.trim().toLowerCase(Locale.ROOT).equals(query.trim().toLowerCase(Locale.ROOT));
-    }
-
-    private static boolean anyEqualsIgnoreCase(List<String> values, String query) {
-        return values != null && values.stream().anyMatch(v -> equalsIgnoreCase(v, query));
-    }
 
     private static Comparator<Album> buildComparator(String sortBy) {
         return switch (sortBy) {
@@ -220,42 +357,133 @@ public class AlbumService {
     private static double nullSafeDouble(Double d){ return d != null ? d : 0.0; }
     private static String firstOf(List<String> l) { return (l != null && !l.isEmpty()) ? l.get(0) : ""; }
 
-    private boolean matchesSearch(Album a, String search) {
-        if (search == null || search.isBlank()) {
-            return true;
-        }
+    // -------------------------------------------------------------------------
+    // Prepared values
+    // -------------------------------------------------------------------------
 
-        // Verkettung aller zu durchsuchenden Feldern (Strings & Sammlungen)
-        StringBuilder sb = new StringBuilder();
-
-        if (a.artist != null) sb.append(a.artist).append(" ");
-        if (a.title != null) sb.append(a.title).append(" ");
-        if (a.country != null) sb.append(a.country).append(" ");
-        if (a.city != null) sb.append(a.city).append(" ");
-
-        if (a.albumArtist != null && !a.albumArtist.isEmpty()) {
-            sb.append(String.join(" ", a.albumArtist)).append(" ");
-        }
-        if (a.publisher != null && !a.publisher.isEmpty()) {
-            sb.append(String.join(" ", a.publisher)).append(" ");
-        }
-        if (a.genre != null && !a.genre.isEmpty()) {
-            sb.append(String.join(" ", a.genre)).append(" ");
-        }
-        if (a.style != null && !a.style.isEmpty()) {
-            sb.append(String.join(" ", a.style)).append(" ");
-        }
-
-        String content = sb.toString().toLowerCase();
-
-        // Jedes eingegebene Wort muss an irgendeiner Stelle vorkommen (AND-Verknüpfung)
-        String[] keywords = search.trim().toLowerCase().split("\\s+");
-        for (String keyword : keywords) {
-            if (!content.contains(keyword)) {
-                return false;
+    private Map<String, List<Entry>> index(Function<Entry, Set<String>> values) {
+        Map<String, List<Entry>> index = new HashMap<>();
+        for (Entry e : entries) {
+            for (String value : values.apply(e)) {
+                index.computeIfAbsent(value, k -> new ArrayList<>()).add(e);
             }
         }
+        index.replaceAll((k, v) -> Collections.unmodifiableList(new ArrayList<>(v)));
+        return index;
+    }
 
-        return true;
+    /**
+     * Replaces repeated strings of an album (artist, country, genres, labels, ...) with one shared instance.
+     * The JSON parser creates a new string for every occurrence.
+     */
+    private static void shareStrings(Album a, Map<String, String> pool) {
+        a.artist = share(a.artist, pool);
+        a.country = share(a.country, pool);
+        a.city = share(a.city, pool);
+        shareAll(a.albumArtist, pool);
+        shareAll(a.genre, pool);
+        shareAll(a.style, pool);
+        shareAll(a.publisher, pool);
+    }
+
+    private static String share(String s, Map<String, String> pool) {
+        return s == null ? null : pool.computeIfAbsent(s, k -> k);
+    }
+
+    private static void shareAll(List<String> values, Map<String, String> pool) {
+        if (values != null) values.replaceAll(v -> share(v, pool));
+    }
+
+    private static Set<String> single(String value) {
+        return value == null ? Set.of() : Set.of(value);
+    }
+
+    /** Lower-case, trimmed value as used for every comparison. */
+    static String normalize(String s) {
+        return s.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * An album together with the values that filters compare against, computed once on load.
+     */
+    private static final int NO_DATE = Integer.MIN_VALUE;
+
+    private static final class Entry {
+        final Album album;
+        final String searchText;
+        final String artist;
+        final String country;
+        final String city;
+        final Set<String> albumArtists;
+        final Set<String> genres;
+        final Set<String> styles;
+        final Set<String> publishers;
+        /** Epoch days, or {@link #NO_DATE}. */
+        final int releaseDate;
+        final int addedDate;
+        final int lastPlayedDate;
+
+        Entry(Album a, Map<String, String> pool) {
+            this.album = a;
+            this.searchText = searchTextOf(a);
+            this.artist = normalizeOrNull(a.artist, pool);
+            this.country = normalizeOrNull(a.country, pool);
+            this.city = normalizeOrNull(a.city, pool);
+            this.albumArtists = normalizeAll(a.albumArtist, pool);
+            this.genres = normalizeAll(a.genre, pool);
+            this.styles = normalizeAll(a.style, pool);
+            this.publishers = normalizeAll(a.publisher, pool);
+            this.releaseDate = parseDate(a.releaseDate);
+            this.addedDate = parseDate(a.addedDate);
+            this.lastPlayedDate = parseDate(a.lastPlayedDate);
+        }
+
+        /** All searchable fields joined by spaces, lower case. */
+        private static String searchTextOf(Album a) {
+            StringBuilder sb = new StringBuilder();
+            append(sb, a.artist);
+            append(sb, a.title);
+            append(sb, a.country);
+            append(sb, a.city);
+            appendAll(sb, a.albumArtist);
+            appendAll(sb, a.publisher);
+            appendAll(sb, a.genre);
+            appendAll(sb, a.style);
+            return sb.toString().toLowerCase(Locale.ROOT);
+        }
+
+        private static void append(StringBuilder sb, String value) {
+            if (value != null) sb.append(value).append(' ');
+        }
+
+        private static void appendAll(StringBuilder sb, List<String> values) {
+            if (values != null && !values.isEmpty()) sb.append(String.join(" ", values)).append(' ');
+        }
+
+        private static String normalizeOrNull(String s, Map<String, String> pool) {
+            return s == null ? null : share(normalize(s), pool);
+        }
+
+        private static Set<String> normalizeAll(List<String> values, Map<String, String> pool) {
+            if (values == null || values.isEmpty()) return Set.of();
+            Set<String> result = new LinkedHashSet<>();
+            for (String v : values) {
+                if (v != null) result.add(normalizeOrNull(v, pool));
+            }
+            return result.size() == 1 ? Set.of(result.iterator().next()) : Set.copyOf(result);
+        }
+
+        /**
+         * Parses {@code yyyy-MM-dd} or a timestamp starting with it ({@code yyyy-MM-dd HH:mm:ss}).
+         * Values that are not a complete date count as missing.
+         */
+        private static int parseDate(String value) {
+            if (value == null || value.length() < 10) return NO_DATE;
+            try {
+                return (int) LocalDate.parse(value.substring(0, 10)).toEpochDay();
+            } catch (DateTimeParseException e) {
+                return NO_DATE;
+            }
+        }
     }
 }

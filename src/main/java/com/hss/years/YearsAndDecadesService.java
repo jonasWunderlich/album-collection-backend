@@ -1,9 +1,11 @@
 package com.hss.years;
 
+import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.jboss.logging.Logger;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,8 +17,11 @@ import java.util.Optional;
 /**
  * Loads release years and decades and provides them for navigation.
  */
+@Startup
 @ApplicationScoped
 public class YearsAndDecadesService {
+
+    private static final Logger LOG = Logger.getLogger(YearsAndDecadesService.class);
 
     private final List<String> releaseYears;
     private final List<String> releaseDecades;
@@ -40,13 +45,12 @@ public class YearsAndDecadesService {
                         .getResourceAsStream("releaseYears.json")) {
 
                     if (is == null) {
-                        throw new IllegalStateException(
-                                "releaseYears.json not found on classpath. " +
-                                "Set 'releaseYears.json.path' in application.properties to point to the file."
-                        );
+                        LOG.warn("releaseYears.json not found on classpath; /yearsAndDecades will return empty lists. " +
+                                "Set 'releaseYears.json.path' in application.properties to point to the file.");
+                        loaded = new YearsAndDecades(null, null);
+                    } else {
+                        loaded = objectMapper.readValue(is, YearsAndDecades.class);
                     }
-
-                    loaded = objectMapper.readValue(is, YearsAndDecades.class);
                 }
             }
 
