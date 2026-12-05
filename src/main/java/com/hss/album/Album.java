@@ -43,4 +43,5 @@ public class Album {
     public String urlCover;
     public String urlVideo;
     public String urlWikipedia;
+    public String thumbHash;
 }
