@@ -1,5 +1,6 @@
 package com.hss.style;
 
+import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hss.common.JsonEntityCatalog;
 import jakarta.inject.Inject;
@@ -15,6 +16,7 @@ import java.util.Optional;
  * <p>
  * {@code @Singleton} instead of {@code @ApplicationScoped}: the catalog has no no-args constructor, so it cannot be proxied.
  */
+@Startup
 @Singleton
 public class StyleService extends JsonEntityCatalog {
 

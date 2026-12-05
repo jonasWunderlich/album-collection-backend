@@ -1,5 +1,6 @@
 package com.hss.publisher;
 
+import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -28,6 +29,7 @@ import java.util.Optional;
  * The file is an array of label objects: {@code [ { "name": "...", "discogsId": 123, ... }, ... ]}.
  * If the file does not exist (yet), the service starts empty and every lookup returns nothing.
  */
+@Startup
 @ApplicationScoped
 public class PublisherService {
 
