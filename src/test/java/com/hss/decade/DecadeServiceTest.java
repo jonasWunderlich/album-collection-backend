@@ -26,8 +26,9 @@ class DecadeServiceTest {
 
     private static final String ENTRIES = """
             [
-              { "decade": 1980, "albums": 2100, "years": [1980, 1981] },
-              { "decade": 1990, "albums": 3400 }
+              { "decade": 1980, "totals": { "albums": 2100, "firstYear": 1980 },
+                "years": [ { "year": 1980, "albums": 1000, "share": 0.5 }, { "year": 1981, "albums": 1100 } ] },
+              { "decade": 1990, "totals": { "albums": 3400 } }
             ]
             """;
 
@@ -36,9 +37,12 @@ class DecadeServiceTest {
         DecadeService service = load(ENTRIES);
 
         assertEquals(2, service.size());
-        assertEquals(2100, service.findDecade("1980").orElseThrow().get("albums").asInt());
-        assertEquals(1981, service.findDecade("1980").orElseThrow().get("years").get(1).asInt());
-        assertEquals(3400, service.findDecade("1990s").orElseThrow().get("albums").asInt());
+        var eighties = service.findDecade("1980").orElseThrow();
+        assertEquals(2100, eighties.get("totals").get("albums").asInt());
+        assertEquals(1981, eighties.get("years").get(1).get("year").asInt());
+        assertFalse(eighties.get("totals").has("firstYear"));
+        assertFalse(eighties.get("years").get(0).has("share"));
+        assertEquals(3400, service.findDecade("1990s").orElseThrow().get("totals").get("albums").asInt());
         assertTrue(service.findDecade("1970").isEmpty());
         assertTrue(service.findDecade("s").isEmpty());
     }
@@ -46,10 +50,10 @@ class DecadeServiceTest {
     @Test
     void stringDecadesWithSAreFoundAsIs() throws IOException {
         DecadeService service = load("""
-                [ { "decade": "1980s", "albums": 1 } ]
+                [ { "decade": "1980s", "totals": { "albums": 1 } } ]
                 """);
 
-        assertEquals(1, service.findDecade("1980s").orElseThrow().get("albums").asInt());
+        assertEquals(1, service.findDecade("1980s").orElseThrow().get("totals").get("albums").asInt());
     }
 
     @Test

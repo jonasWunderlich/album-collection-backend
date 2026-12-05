@@ -29,7 +29,7 @@ public class PublisherResource {
             description = "Returns the details of a publisher (label) from publisher.json. " +
                     "Either 'name' or 'discogsId' must be given; 'discogsId' takes precedence if both are set."
     )
-    @APIResponse(responseCode = "200", description = "Publisher entry as stored in the JSON file",
+    @APIResponse(responseCode = "200", description = "Publisher entry from the JSON file (only the fields the frontend reads)",
             content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
     @APIResponse(responseCode = "400", description = "Neither 'name' nor 'discogsId' given")
     @APIResponse(responseCode = "404", description = "Publisher not found")

@@ -2,6 +2,7 @@ package com.hss.genre;
 
 import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hss.common.FrontendFields;
 import com.hss.common.JsonEntityCatalog;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -26,6 +27,6 @@ public class GenreService extends JsonEntityCatalog {
     public GenreService(
             ObjectMapper objectMapper,
             @ConfigProperty(name = "genres.json.path") Optional<String> externalPath) {
-        super(objectMapper, FILE_NAME, externalPath, Map.of());
+        super(objectMapper, FILE_NAME, externalPath, Map.of(), FrontendFields.GENRE);
     }
 }

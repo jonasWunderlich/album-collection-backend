@@ -2,6 +2,7 @@ package com.hss.style;
 
 import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hss.common.FrontendFields;
 import com.hss.common.JsonEntityCatalog;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -26,6 +27,6 @@ public class StyleService extends JsonEntityCatalog {
     public StyleService(
             ObjectMapper objectMapper,
             @ConfigProperty(name = "styles.json.path") Optional<String> externalPath) {
-        super(objectMapper, FILE_NAME, externalPath, Map.of());
+        super(objectMapper, FILE_NAME, externalPath, Map.of(), FrontendFields.STYLE);
     }
 }

@@ -30,7 +30,7 @@ public class CountryResource {
                     "One of 'name', 'key' or 'iso' must be given; precedence: iso, key, name." +
                     " A name that matches no entry is also tried as key."
     )
-    @APIResponse(responseCode = "200", description = "Country entry as stored in the JSON file",
+    @APIResponse(responseCode = "200", description = "Country entry from the JSON file (only the fields the frontend reads)",
             content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
     @APIResponse(responseCode = "400", description = "None of 'name', 'key' or 'iso' given")
     @APIResponse(responseCode = "404", description = "Country not found")

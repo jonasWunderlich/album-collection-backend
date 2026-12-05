@@ -19,6 +19,8 @@ Diese Dateien werden in einer externen Build-Pipeline verarbeitet und an folgend
 
 - Das Frontend liegt unter src/main/resources/META-INF/***index.html, style.css, main.js ...***
 
+Von albumArtists.json, publisher.json, countries.json, cities.json, genres.json, styles.json, year.json, decade.json und world.json behält das Backend beim Laden nur die Felder, die das Frontend liest. Alle anderen Felder werden verworfen. Die Liste pro Datei steht in `com.hss.common.FrontendFields`. Soll das Frontend ein neues Feld anzeigen, muss es dort ergänzt werden.
+
 Die Bilder welche für das Frontend noch benötigt werden werden in der schon genannten Pipeline direkt mit dem Server synchronisisert.
 
 ## Endpunkte
@@ -136,7 +138,7 @@ Die gemeinsame Logik liegt in `com.hss.common.JsonEntityCatalog`. Für einen wei
 
 ### GET world
 
-Gibt die komplette world.json unverändert zurück.
+Gibt die world.json zurück, mit den Feldern, die das Frontend liest.
 
     GET /world
 

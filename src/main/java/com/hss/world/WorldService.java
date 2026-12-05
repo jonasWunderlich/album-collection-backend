@@ -1,7 +1,9 @@
 package com.hss.world;
 
 import io.quarkus.runtime.Startup;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hss.common.FrontendFields;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -19,10 +21,11 @@ import java.util.Optional;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * Loads world.json once on startup and keeps it as raw bytes, so the endpoint can return
- * the complete file unchanged without re-serializing it on every request.
+ * Loads world.json once on startup and keeps it as raw bytes, so the endpoint doesn't
+ * re-serialize it on every request.
  * <p>
- * The content is parsed once to make sure it is valid JSON. If the file does not exist (yet),
+ * The content is parsed once, fields the frontend doesn't read are dropped
+ * (see {@link FrontendFields}), and the result is serialized once. If the file does not exist (yet),
  * the service starts empty and the endpoint returns 404.
  */
 @Startup
@@ -57,7 +60,9 @@ public class WorldService {
                 }
             }
             if (bytes != null) {
-                objectMapper.readTree(bytes); // fail fast on invalid JSON
+                JsonNode world = objectMapper.readTree(bytes); // fails fast on invalid JSON
+                FrontendFields.WORLD.apply(world);
+                bytes = objectMapper.writeValueAsBytes(world);
             }
             this.content = bytes;
             this.etag = bytes == null ? null : etagOf(bytes);

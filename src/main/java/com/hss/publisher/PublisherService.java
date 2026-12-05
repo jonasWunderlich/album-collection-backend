@@ -4,6 +4,7 @@ import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.hss.common.FrontendFields;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -23,8 +24,8 @@ import java.util.Optional;
 /**
  * Loads publisher.json on startup and provides lookups by name or discogsId.
  * <p>
- * Works like {@link com.hss.artist.AlbumArtistService}: entries are kept as raw JSON objects
- * so that all details contained in the file are returned unchanged.
+ * Works like {@link com.hss.artist.AlbumArtistService}: entries are kept as raw JSON objects;
+ * fields the frontend doesn't read are dropped on load (see {@link FrontendFields}).
  * <p>
  * The file is an array of label objects: {@code [ { "name": "...", "discogsId": 123, ... }, ... ]}.
  * If the file does not exist (yet), the service starts empty and every lookup returns nothing.
@@ -78,6 +79,7 @@ public class PublisherService {
                 byDiscogsId.putIfAbsent(id.asText().trim(), label);
             }
         }
+        labels.forEach(FrontendFields.PUBLISHER::apply);
     }
 
     /**

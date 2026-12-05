@@ -28,7 +28,7 @@ public class DecadeResource {
             summary = "Get decade details",
             description = "Returns the entry of decade.json whose 'decade' field matches the given value."
     )
-    @APIResponse(responseCode = "200", description = "Decade entry as stored in the JSON file",
+    @APIResponse(responseCode = "200", description = "Decade entry from the JSON file (only the fields the frontend reads)",
             content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
     @APIResponse(responseCode = "400", description = "'decade' not given")
     @APIResponse(responseCode = "404", description = "Decade not found")

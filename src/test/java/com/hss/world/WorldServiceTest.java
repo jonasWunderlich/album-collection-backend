@@ -27,9 +27,12 @@ class WorldServiceTest {
     }
 
     @Test
-    void returnsCompleteFileUnchanged() throws IOException {
+    void returnsOnlyTheFieldsTheFrontendReads() throws IOException {
         String json = """
-                { "countries": [ { "code": "Germany", "albums": 7473 } ], "total": 1, "name": "Köln" }
+                { "countries": [ { "code": "Germany", "name": { "de": "Deutschland" }, "albums": 7473, "iso": "DE" } ],
+                  "cities": [ { "name": "Köln", "key": "Köln, Germany", "albums": 3, "country": "Germany" } ],
+                  "totals": { "albums": 1, "popularity": 40 },
+                  "total": 1 }
                 """;
         WorldResource resource = new WorldResource();
         resource.worldService = load(json);
@@ -37,7 +40,10 @@ class WorldServiceTest {
         Response response = resource.getWorld(null, null);
         assertEquals(200, response.getStatus());
         assertEquals("application/json", response.getMediaType().toString());
-        assertEquals(json, new String((byte[]) response.getEntity(), StandardCharsets.UTF_8));
+        assertEquals("{\"countries\":[{\"code\":\"Germany\",\"name\":{\"de\":\"Deutschland\"},\"albums\":7473}]," +
+                        "\"cities\":[{\"name\":\"Köln\",\"key\":\"Köln, Germany\",\"albums\":3}]," +
+                        "\"totals\":{\"albums\":1}}",
+                new String((byte[]) response.getEntity(), StandardCharsets.UTF_8));
     }
 
     @Test
@@ -55,7 +61,7 @@ class WorldServiceTest {
 
     @Test
     void returnsPrecompressedGzip() throws IOException {
-        String json = "{ \"countries\": [], \"name\": \"Köln\" }";
+        String json = "{\"countries\":[{\"code\":\"Köln\"}]}";
         WorldResource resource = new WorldResource();
         resource.worldService = load(json);
 

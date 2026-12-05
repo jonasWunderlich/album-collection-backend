@@ -30,7 +30,7 @@ public class StyleResource {
                     "One of 'name' or 'key' must be given; 'key' takes precedence if both are set." +
                     " A name that matches no entry is also tried as key."
     )
-    @APIResponse(responseCode = "200", description = "Style entry as stored in the JSON file",
+    @APIResponse(responseCode = "200", description = "Style entry from the JSON file (only the fields the frontend reads)",
             content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
     @APIResponse(responseCode = "400", description = "None of 'name' or 'key' given")
     @APIResponse(responseCode = "404", description = "Style not found")

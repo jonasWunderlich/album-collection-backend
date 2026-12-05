@@ -52,9 +52,14 @@ class CityServiceTest {
 
         assertEquals(3, service.size());
         var osaka = service.find("osaka", null).orElseThrow();
-        assertEquals("JP", osaka.get("countryIso").asText());
         assertEquals(122, osaka.get("albums").asInt());
+        assertEquals("Japan", osaka.get("country").asText());
         assertEquals("Boredoms", osaka.get("scene").get("artists").get(0).get("name").asText());
+        // fields the frontend doesn't read are dropped
+        assertFalse(osaka.has("countryIso"));
+        assertFalse(osaka.has("raw"));
+        assertFalse(osaka.get("scene").has("genres"));
+        assertFalse(osaka.get("scene").get("artists").get(0).has("wikidata"));
         assertSame(osaka, service.find(null, "osaka, japan").orElseThrow());
         assertTrue(service.find("Kyoto", null).isEmpty());
     }
