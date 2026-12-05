@@ -3,6 +3,7 @@ package com.hss.year;
 import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.hss.common.FrontendFields;
 import com.hss.common.JsonEntityCatalog;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -29,7 +30,7 @@ public class YearService extends JsonEntityCatalog {
     public YearService(
             ObjectMapper objectMapper,
             @ConfigProperty(name = "year.json.path") Optional<String> externalPath) {
-        super(objectMapper, FILE_NAME, externalPath, Map.of(YEAR, List.of(YEAR)));
+        super(objectMapper, FILE_NAME, externalPath, Map.of(YEAR, List.of(YEAR)), FrontendFields.YEAR);
     }
 
     public Optional<ObjectNode> findYear(String year) {

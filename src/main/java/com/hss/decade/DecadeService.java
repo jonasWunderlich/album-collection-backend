@@ -3,6 +3,7 @@ package com.hss.decade;
 import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.hss.common.FrontendFields;
 import com.hss.common.JsonEntityCatalog;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -29,7 +30,7 @@ public class DecadeService extends JsonEntityCatalog {
     public DecadeService(
             ObjectMapper objectMapper,
             @ConfigProperty(name = "decade.json.path") Optional<String> externalPath) {
-        super(objectMapper, FILE_NAME, externalPath, Map.of(DECADE, List.of(DECADE)));
+        super(objectMapper, FILE_NAME, externalPath, Map.of(DECADE, List.of(DECADE)), FrontendFields.DECADE);
     }
 
     /**

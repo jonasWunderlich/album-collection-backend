@@ -32,9 +32,9 @@ public class WorldResource {
     @GET
     @Operation(
             summary = "Get world data",
-            description = "Returns the complete world.json unchanged."
+            description = "Returns world.json with the fields the frontend reads."
     )
-    @APIResponse(responseCode = "200", description = "Complete content of world.json",
+    @APIResponse(responseCode = "200", description = "world.json with the fields the frontend reads",
             content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
     @APIResponse(responseCode = "404", description = "world.json is not available")
     @APIResponse(responseCode = "304", description = "world.json has not changed since the ETag sent in If-None-Match")

@@ -21,8 +21,8 @@ import java.util.Optional;
  * Base class for detail lookups backed by a JSON file that contains an array of entity objects
  * (countries.json, cities.json, genres.json, styles.json, ...).
  * <p>
- * Entries are kept as raw JSON objects so that all details contained in the file are returned
- * unchanged, without having to mirror every field in a Java class. By default every entry is indexed by
+ * Entries are kept as raw JSON objects, without having to mirror every field in a Java class. After the
+ * indexes are built, every field that the frontend doesn't read is dropped (see {@link FrontendFields}). By default every entry is indexed by
  * its {@code name} and {@code key} fields (e.g. {@code "Osaka"} / {@code "Osaka, Japan"}); subclasses can
  * index other fields or add further lookup keys. Localized objects such as {@code {"en": "...", "de": "..."}}
  * are indexed in every language. Lookups are exact matches, ignoring case and surrounding whitespace.
@@ -47,11 +47,13 @@ public abstract class JsonEntityCatalog {
      * @param externalPath optional absolute path that overrides the classpath file
      * @param extraLookupKeys further lookup keys, or other fields for {@code name} / {@code key}:
      *                        lookup key → fields of an entry that provide its values
+     * @param keptFields      the fields of an entry that are kept; all others are dropped after indexing
      */
     protected JsonEntityCatalog(ObjectMapper objectMapper,
                                 String fileName,
                                 Optional<String> externalPath,
-                                Map<String, List<String>> extraLookupKeys) {
+                                Map<String, List<String>> extraLookupKeys,
+                                FieldFilter keptFields) {
         this.fileName = fileName;
         this.entries = Collections.unmodifiableList(toEntries(load(objectMapper, fileName, externalPath)));
 
@@ -69,6 +71,8 @@ public abstract class JsonEntityCatalog {
             }
             indexes.put(key, index);
         });
+
+        entries.forEach(keptFields::apply);
     }
 
     /**

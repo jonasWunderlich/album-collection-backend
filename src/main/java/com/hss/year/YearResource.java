@@ -28,7 +28,7 @@ public class YearResource {
             summary = "Get year details",
             description = "Returns the entry of year.json whose 'year' field matches the given value."
     )
-    @APIResponse(responseCode = "200", description = "Year entry as stored in the JSON file",
+    @APIResponse(responseCode = "200", description = "Year entry from the JSON file (only the fields the frontend reads)",
             content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
     @APIResponse(responseCode = "400", description = "'year' not given")
     @APIResponse(responseCode = "404", description = "Year not found")

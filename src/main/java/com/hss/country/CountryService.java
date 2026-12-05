@@ -3,6 +3,7 @@ package com.hss.country;
 import io.quarkus.runtime.Startup;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.hss.common.FrontendFields;
 import com.hss.common.JsonEntityCatalog;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -36,7 +37,7 @@ public class CountryService extends JsonEntityCatalog {
                 // "code" holds the country name ("Germany"), "name" is localized ({"en": "Germany"})
                 NAME, List.of("code", "name"),
                 KEY, List.of("key", "code"),
-                ISO, List.of("iso")));
+                ISO, List.of("iso")), FrontendFields.COUNTRY);
     }
 
     /**

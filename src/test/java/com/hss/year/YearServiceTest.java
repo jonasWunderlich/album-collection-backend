@@ -26,8 +26,8 @@ class YearServiceTest {
 
     private static final String ENTRIES = """
             [
-              { "year": 2026, "albums": 12, "topArtists": [ { "name": "Can", "albums": 2 } ] },
-              { "year": "1999", "albums": 340 }
+              { "year": 2026, "totals": { "albums": 12 }, "artists": [ { "name": "Can", "albums": 2, "lift": 3.1 } ] },
+              { "year": "1999", "totals": { "albums": 340 } }
             ]
             """;
 
@@ -37,9 +37,10 @@ class YearServiceTest {
 
         assertEquals(2, service.size());
         var first = service.findYear("2026").orElseThrow();
-        assertEquals(12, first.get("albums").asInt());
-        assertEquals("Can", first.get("topArtists").get(0).get("name").asText());
-        assertEquals(340, service.findYear(" 1999 ").orElseThrow().get("albums").asInt());
+        assertEquals(12, first.get("totals").get("albums").asInt());
+        assertEquals("Can", first.get("artists").get(0).get("name").asText());
+        assertFalse(first.get("artists").get(0).has("lift"));
+        assertEquals(340, service.findYear(" 1999 ").orElseThrow().get("totals").get("albums").asInt());
         assertTrue(service.findYear("1950").isEmpty());
     }
 
