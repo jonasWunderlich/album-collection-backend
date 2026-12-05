@@ -8,9 +8,13 @@ import java.util.List;
 
 /**
  * Represents an album entry as stored in albums.json.
+ * <p>
+ * To keep responses small, empty values are left out when an album is serialized:
+ * {@code null}, empty strings and empty lists are omitted, and the boolean flags are only
+ * written when they are {@code true}. A missing field therefore means "not set" / {@code false}.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-@JsonInclude(JsonInclude.Include.ALWAYS)
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class Album {
 
     public List<String> albumArtist;
@@ -28,13 +32,21 @@ public class Album {
     public Double rating;
     public Double popularity;
 
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public Boolean reissue;
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public Boolean fan;
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public Boolean favorite;
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public Boolean owned;
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public Boolean tino;
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public Boolean wire;
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public Boolean wishlist;
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public Boolean hidden;
 
     public String dateFirstRelease;
