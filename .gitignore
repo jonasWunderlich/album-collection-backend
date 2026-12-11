@@ -1,4 +1,4 @@
 src/main/resources/
 !src/main/resources/application.properties
 target/*
-howtorun.md
+howtorun.md*.db

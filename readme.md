@@ -323,3 +323,15 @@ Die wichtigsten Einstellungen aus `application.properties`:
 | Komprimierung | aktiv (gzip/deflate/brotli je nach `Accept-Encoding`) |
 | CORS | aktiv, alle Origins erlaubt, Methoden `GET` und `POST` |
 | Swagger UI | immer eingebunden, unter `/swagger-ui` |
+| SQLite-Datei | `sqlite.path` (Standard `test.db` im Arbeitsverzeichnis), überschreibbar mit `-Dsqlite.path=…` oder `SQLITE_PATH=…` |
+
+## 🧪 SQLite-Test (Umstellung in Arbeit)
+
+Als Vorbereitung für die Umstellung von JSON-Dateien auf eine SQLite-Datei ist die Extension `quarkus-jdbc-sqlite` (xerial `sqlite-jdbc`, Zugriff per JDBC über Agroal, ohne Hibernate) eingebunden. Der Endpunkt `GET /sqlite/version` liefert das Ergebnis von `SELECT sqlite_version()`, z. B. `3.46.1`. Damit lässt sich prüfen, ob der Treiber samt nativer Bibliothek im nativen Executable auf dem Zielsystem läuft.
+
+```bash
+./albums-backend-1.0.0-SNAPSHOT-runner -Dsqlite.path=/pfad/test.db
+curl http://localhost:8080/sqlite/version
+```
+
+Das native Executable bettet die SQLite-Bibliothek für die Plattform ein, für die gebaut wird. Für den Raspberry Pi also auf dem Pi selbst oder für `linux/arm64` bauen.
