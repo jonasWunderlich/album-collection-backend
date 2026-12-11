@@ -1,4 +1,7 @@
 src/main/resources/
 !src/main/resources/application.properties
 target/*
-howtorun.md*.db
+howtorun.md
+# Musikdaten des Crawlers (music.db), nicht ins Repo
+src/main/data/
+*.db

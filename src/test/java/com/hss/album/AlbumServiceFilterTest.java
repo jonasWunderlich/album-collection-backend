@@ -1,6 +1,5 @@
 package com.hss.album;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -9,7 +8,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,7 +34,7 @@ class AlbumServiceFilterTest {
                     "genre": ["Rock"], "style": ["Alternative"] }
                 ]
                 """);
-        service = new AlbumService(new ObjectMapper(), Optional.of(file.toString()));
+        service = AlbumTestData.service(file);
     }
 
     private List<String> titles(Consumer<AlbumFilterParams> setter) {

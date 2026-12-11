@@ -1,31 +1,33 @@
 package com.hss.genre;
 
+import com.hss.common.LookupIndex;
+import com.hss.db.MusicDatabase;
 import io.quarkus.runtime.Startup;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hss.common.JsonEntityCatalog;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 
-import java.util.Map;
 import java.util.Optional;
 
-/**
- * Loads genres.json on startup and provides lookups by name or key
- * (see {@link JsonEntityCatalog}).
- * <p>
- * {@code @Singleton} instead of {@code @ApplicationScoped}: the catalog has no no-args constructor, so it cannot be proxied.
- */
+/** Genres from the {@code genre} table: names indexed on startup, the genre read per request. */
 @Startup
 @Singleton
-public class GenreService extends JsonEntityCatalog {
+public class GenreService {
 
-    static final String FILE_NAME = "genres.json";
+    private final MusicDatabase db;
+    private final LookupIndex index = new LookupIndex();
 
     @Inject
-    public GenreService(
-            ObjectMapper objectMapper,
-            @ConfigProperty(name = "genres.json.path") Optional<String> externalPath) {
-        super(objectMapper, FILE_NAME, externalPath, Map.of());
+    public GenreService(MusicDatabase db) {
+        this.db = db;
+        for (String name : db.query("SELECT name FROM genre", String.class, rs -> rs.getString(1))) {
+            index.add("name", name, name);
+        }
+    }
+
+    /** By name (exact match, case-insensitive); {@code key} is accepted as another name. */
+    public Optional<Genre> find(String name, String key) {
+        String value = key != null && !key.isBlank() ? key : name;
+        return index.find("name", value)
+                .flatMap(k -> db.row("genre", "SELECT * FROM genre WHERE name = ?", Genre.class, k));
     }
 }

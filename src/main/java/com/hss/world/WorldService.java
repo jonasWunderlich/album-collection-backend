@@ -1,77 +1,69 @@
 package com.hss.world;
 
-import io.quarkus.runtime.Startup;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hss.db.MusicDatabase;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
-import org.jboss.logging.Logger;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Optional;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * Loads world.json once on startup and keeps it as raw bytes, so the endpoint can return
- * the complete file unchanged without re-serializing it on every request.
- * <p>
- * The content is parsed once to make sure it is valid JSON. If the file does not exist (yet),
- * the service starts empty and the endpoint returns 404.
+ * The world overview from music.db ({@code overview.content} for {@code name = 'world'}, the former world.json).
+ * Read once on first use and kept as raw and gzip-compressed bytes, so the endpoint returns it unchanged without
+ * re-serializing or compressing it per request. If the row is missing, the endpoint returns 404.
  */
-@Startup
 @Singleton
 public class WorldService {
 
-    private static final Logger LOG = Logger.getLogger(WorldService.class);
+    private final MusicDatabase db;
+    private volatile Loaded loaded;
 
-    static final String FILE_NAME = "world.json";
-
-    private final byte[] content;
-    private final String etag;
-    private final byte[] gzipped;
+    private record Loaded(byte[] content, String etag, byte[] gzipped) {}
 
     @Inject
-    public WorldService(
-            ObjectMapper objectMapper,
-            @ConfigProperty(name = "world.json.path") Optional<String> externalPath) {
-        try {
-            byte[] bytes;
-            if (externalPath.isPresent() && !externalPath.get().isBlank()) {
-                bytes = Files.readAllBytes(Path.of(externalPath.get()));
-            } else {
-                try (InputStream is = getClass().getClassLoader().getResourceAsStream(FILE_NAME)) {
-                    if (is == null) {
-                        LOG.warn(FILE_NAME + " not found on classpath; the /world endpoint will return 404. " +
-                                "Set 'world.json.path' in application.properties to point to the file.");
-                        bytes = null;
+    public WorldService(MusicDatabase db) {
+        this.db = db;
+    }
+
+    /** Reads the overview on first use; it only changes with a new music.db, which needs a restart. */
+    private Loaded loaded() {
+        Loaded current = loaded;
+        if (current == null) {
+            synchronized (this) {
+                if (loaded == null) {
+                    List<String> rows = db.query("SELECT content FROM overview WHERE name = 'world'", String.class,
+                            rs -> rs.getString(1));
+                    String text = rows.isEmpty() ? null : rows.get(0);
+                    if (text == null || text.isBlank()) {
+                        loaded = new Loaded(null, null, null);
                     } else {
-                        bytes = is.readAllBytes();
+                        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+                        try {
+                            loaded = new Loaded(bytes, etagOf(bytes), gzip(bytes));
+                        } catch (IOException e) {
+                            throw new UncheckedIOException(e);
+                        }
                     }
                 }
+                current = loaded;
             }
-            if (bytes != null) {
-                objectMapper.readTree(bytes); // fail fast on invalid JSON
-            }
-            this.content = bytes;
-            this.etag = bytes == null ? null : etagOf(bytes);
-            this.gzipped = bytes == null ? null : gzip(bytes);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to load " + FILE_NAME, e);
         }
+        return current;
     }
 
     /**
-     * The complete world.json as raw bytes, or empty if the file is missing.
+     * The world overview as raw bytes, or empty if the file is missing.
      */
     public Optional<byte[]> content() {
-        return Optional.ofNullable(content);
+        return Optional.ofNullable(loaded().content());
     }
 
     /**
@@ -79,14 +71,14 @@ public class WorldService {
      * Lets clients revalidate their cached copy instead of downloading the file again.
      */
     public String etag() {
-        return etag;
+        return loaded().etag();
     }
 
     /**
-     * The complete world.json gzip-compressed once on startup, so it does not have to be compressed per request.
+     * The world overview gzip-compressed once on startup, so it does not have to be compressed per request.
      */
     public Optional<byte[]> gzippedContent() {
-        return Optional.ofNullable(gzipped);
+        return Optional.ofNullable(loaded().gzipped());
     }
 
     private static byte[] gzip(byte[] bytes) throws IOException {

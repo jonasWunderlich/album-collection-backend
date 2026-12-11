@@ -12,14 +12,13 @@ import jakarta.ws.rs.core.EntityTag;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
-import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
- * REST resource that returns the complete world.json.
+ * REST resource that returns the world overview (formerly world.json).
  */
 @Path("/world")
 @Produces(MediaType.APPLICATION_JSON)
@@ -32,16 +31,16 @@ public class WorldResource {
     @GET
     @Operation(
             summary = "Get world data",
-            description = "Returns the complete world.json unchanged."
+            description = "Returns the overview of the whole collection for the globe view, unchanged from music.db. Supports ETag / If-None-Match."
     )
-    @APIResponse(responseCode = "200", description = "Complete content of world.json",
-            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
-    @APIResponse(responseCode = "404", description = "world.json is not available")
-    @APIResponse(responseCode = "304", description = "world.json has not changed since the ETag sent in If-None-Match")
+    @APIResponse(responseCode = "200", description = "The world overview",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = World.class)))
+    @APIResponse(responseCode = "404", description = "The overview is missing in music.db")
+    @APIResponse(responseCode = "304", description = "The overview has not changed since the ETag sent in If-None-Match")
     public Response getWorld(@HeaderParam(HttpHeaders.IF_NONE_MATCH) String ifNoneMatch,
                              @HeaderParam(HttpHeaders.ACCEPT_ENCODING) String acceptEncoding) {
         byte[] content = worldService.content()
-                .orElseThrow(() -> new NotFoundException("world.json not available."));
+                .orElseThrow(() -> new NotFoundException("World overview not available."));
         EntityTag etag = new EntityTag(worldService.etag());
         CacheControl cacheControl = new CacheControl();
         cacheControl.setNoCache(true); // may be cached, but must be revalidated with the ETag

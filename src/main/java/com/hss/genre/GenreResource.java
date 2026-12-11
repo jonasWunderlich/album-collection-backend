@@ -1,11 +1,9 @@
 package com.hss.genre;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.Operation;
-import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
@@ -26,15 +24,15 @@ public class GenreResource {
     @GET
     @Operation(
             summary = "Get genre details",
-            description = "Returns the details of a genre from genres.json. " +
+            description = "Returns the details of a genre. " +
                     "One of 'name' or 'key' must be given; 'key' takes precedence if both are set." +
                     " A name that matches no entry is also tried as key."
     )
-    @APIResponse(responseCode = "200", description = "Genre entry as stored in the JSON file",
-            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "200", description = "Genre",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = Genre.class)))
     @APIResponse(responseCode = "400", description = "None of 'name' or 'key' given")
     @APIResponse(responseCode = "404", description = "Genre not found")
-    public ObjectNode getGenre(
+    public Genre getGenre(
             @Parameter(description = "Genre name (exact match, case-insensitive), e.g. Rock")
             @QueryParam("name") String name,
 

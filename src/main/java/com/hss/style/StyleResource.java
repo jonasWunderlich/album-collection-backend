@@ -1,11 +1,9 @@
 package com.hss.style;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.Operation;
-import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
@@ -26,15 +24,15 @@ public class StyleResource {
     @GET
     @Operation(
             summary = "Get style details",
-            description = "Returns the details of a style from styles.json. " +
+            description = "Returns the details of a style. " +
                     "One of 'name' or 'key' must be given; 'key' takes precedence if both are set." +
                     " A name that matches no entry is also tried as key."
     )
-    @APIResponse(responseCode = "200", description = "Style entry as stored in the JSON file",
-            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "200", description = "Style",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = Style.class)))
     @APIResponse(responseCode = "400", description = "None of 'name' or 'key' given")
     @APIResponse(responseCode = "404", description = "Style not found")
-    public ObjectNode getStyle(
+    public Style getStyle(
             @Parameter(description = "Style name (exact match, case-insensitive), e.g. Post Rock")
             @QueryParam("name") String name,
 
