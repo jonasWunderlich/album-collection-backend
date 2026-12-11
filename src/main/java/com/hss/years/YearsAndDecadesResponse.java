@@ -5,6 +5,7 @@ import java.util.List;
 /**
  * Years and Decades response.
  */
+@io.quarkus.runtime.annotations.RegisterForReflection
 public class YearsAndDecadesResponse {
 
     public List<String> releaseYears;

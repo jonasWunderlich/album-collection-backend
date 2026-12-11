@@ -1,0 +1,2620 @@
+{
+  "openapi" : "3.1.0",
+  "components" : {
+    "schemas" : {
+      "AboutText" : {
+        "type" : "object",
+        "properties" : {
+          "portal" : {
+            "type" : "string",
+            "description" : "Source, e.g. wikipedia, discogs"
+          },
+          "lang" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "license" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Album" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string",
+            "description" : "Unique address of the album: <releaseYear>/<cover stem>, e.g. 1979/germs--gi (cover: cover/1979/germs--gi.webp); used for GET /albums/{year}/{stem}"
+          },
+          "albumArtist" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Album artists by name (link to GET /albumArtist?name=…)"
+          },
+          "artist" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "releaseYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "releaseDate" : {
+            "type" : "string"
+          },
+          "firstReleaseDate" : {
+            "type" : "string"
+          },
+          "addedDate" : {
+            "type" : "string"
+          },
+          "lastPlayedDate" : {
+            "type" : "string"
+          },
+          "publisher" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Labels by name (link to GET /publisher?name=…)"
+          },
+          "genre" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "style" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "country" : {
+            "type" : "string",
+            "description" : "Country code as in the collection, e.g. UK (link to GET /country?key=…)"
+          },
+          "city" : {
+            "type" : "string",
+            "description" : "City without state; with country it gives the city key \"<city>, <country>\""
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "State or region of the city, e.g. CA"
+          },
+          "rating" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Own rating 1..10"
+          },
+          "popularity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0..100"
+          },
+          "reissue" : {
+            "type" : "boolean"
+          },
+          "fan" : {
+            "type" : "boolean"
+          },
+          "favorite" : {
+            "type" : "boolean"
+          },
+          "owned" : {
+            "type" : "boolean"
+          },
+          "tino" : {
+            "type" : "boolean"
+          },
+          "wire" : {
+            "type" : "boolean"
+          },
+          "wishlist" : {
+            "type" : "boolean"
+          },
+          "urlAlbum" : {
+            "type" : "string"
+          },
+          "urlArtist" : {
+            "type" : "string"
+          },
+          "urlCover" : {
+            "type" : "string"
+          },
+          "urlVideo" : {
+            "type" : "string"
+          },
+          "urlWikipedia" : {
+            "type" : "string"
+          },
+          "thumbHash" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AlbumArtist" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "discogsId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "Person, Group, …"
+          },
+          "disambiguation" : {
+            "type" : "string"
+          },
+          "description" : {
+            "description" : "Short description: text, or per language, e.g. {\"en\": \"British rock band\", \"de\": \"englische Rockband\"}"
+          },
+          "realname" : {
+            "type" : "string"
+          },
+          "members" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Members by name"
+          },
+          "memberOf" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Groups the artist belongs to, by name"
+          },
+          "country" : {
+            "type" : "string",
+            "description" : "Country code, e.g. GB"
+          },
+          "area" : {
+            "type" : "string",
+            "description" : "Country or region in words, e.g. United Kingdom"
+          },
+          "foundedIn" : {
+            "type" : "string"
+          },
+          "city" : {
+            "$ref" : "#/components/schemas/CityRef"
+          },
+          "founded" : {
+            "type" : "string"
+          },
+          "dissolved" : {
+            "type" : "string"
+          },
+          "born" : {
+            "type" : "string"
+          },
+          "died" : {
+            "type" : "string"
+          },
+          "genres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "styles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "tags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "aliases" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "website" : {
+            "type" : "string"
+          },
+          "bandcamp" : {
+            "type" : "string"
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Link"
+            }
+          },
+          "about" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AboutText"
+            },
+            "description" : "Longer texts (Wikipedia, Discogs, …) with their source"
+          },
+          "image" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "myRating" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "myRatedAlbums" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "communityRating" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "communityVotes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "albums" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "AlbumDetail" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string",
+            "description" : "Unique address of the album: <releaseYear>/<cover stem>, e.g. 1979/germs--gi (cover: cover/1979/germs--gi.webp); used for GET /albums/{year}/{stem}"
+          },
+          "albumArtist" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Album artists by name (link to GET /albumArtist?name=…)"
+          },
+          "artist" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "releaseYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "releaseDate" : {
+            "type" : "string"
+          },
+          "firstReleaseDate" : {
+            "type" : "string"
+          },
+          "addedDate" : {
+            "type" : "string"
+          },
+          "lastPlayedDate" : {
+            "type" : "string"
+          },
+          "publisher" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Labels by name (link to GET /publisher?name=…)"
+          },
+          "genre" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "style" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "country" : {
+            "type" : "string",
+            "description" : "Country code as in the collection, e.g. UK (link to GET /country?key=…)"
+          },
+          "city" : {
+            "type" : "string",
+            "description" : "City without state; with country it gives the city key \"<city>, <country>\""
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "State or region of the city, e.g. CA"
+          },
+          "rating" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Own rating 1..10"
+          },
+          "popularity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0..100"
+          },
+          "reissue" : {
+            "type" : "boolean"
+          },
+          "fan" : {
+            "type" : "boolean"
+          },
+          "favorite" : {
+            "type" : "boolean"
+          },
+          "owned" : {
+            "type" : "boolean"
+          },
+          "tino" : {
+            "type" : "boolean"
+          },
+          "wire" : {
+            "type" : "boolean"
+          },
+          "wishlist" : {
+            "type" : "boolean"
+          },
+          "urlAlbum" : {
+            "type" : "string"
+          },
+          "urlArtist" : {
+            "type" : "string"
+          },
+          "urlCover" : {
+            "type" : "string"
+          },
+          "urlVideo" : {
+            "type" : "string"
+          },
+          "urlWikipedia" : {
+            "type" : "string"
+          },
+          "thumbHash" : {
+            "type" : "string"
+          },
+          "releaseDateSource" : {
+            "type" : "string"
+          },
+          "video" : {
+            "type" : "string"
+          },
+          "discogs_artist_id" : {
+            "type" : "string"
+          },
+          "discogs_release_id" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "Album, EP, Single, Compilation, Live, Soundtrack, …"
+          },
+          "releaseCountry" : {
+            "type" : "string",
+            "description" : "Country of the listed pressing, e.g. US, UK, Europe"
+          },
+          "tracks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Track"
+            }
+          },
+          "credits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Credit"
+            },
+            "description" : "Credits from Discogs (name + role)"
+          },
+          "bandcampCredits" : {
+            "type" : "string",
+            "description" : "Credits from Bandcamp as free text, multi-line"
+          },
+          "notes" : {
+            "type" : "string",
+            "description" : "Notes on the pressing (Discogs), multi-line"
+          },
+          "videos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Video"
+            }
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Link"
+            }
+          },
+          "wikipedia" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WikipediaArticle"
+            }
+          },
+          "reviews" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Review"
+            }
+          },
+          "bandcamp" : {
+            "$ref" : "#/components/schemas/Bandcamp"
+          },
+          "secondaryTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LabelRelease"
+            }
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "bandcampTags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "companies" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Credit"
+            }
+          },
+          "musicbrainzGenres" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NamedCount"
+            }
+          },
+          "annotation" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Bandcamp" : {
+        "type" : "object",
+        "properties" : {
+          "about" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CategoryCount" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string",
+            "description" : "Country lists: country code as in the albums, e.g. UK"
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "City lists: \"<city>, <country>\", e.g. Manchester, UK"
+          },
+          "country" : {
+            "type" : "string",
+            "description" : "City lists: country of the city"
+          },
+          "albums" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "share" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Share of the albums (0..1)"
+          },
+          "lift" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "typicalStyles: how much more often the style turns up here than in the whole collection"
+          },
+          "lat" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "lon" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "City" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "description" : "Short description: text, or per language, e.g. {\"de\": \"…\"}"
+          },
+          "about" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AboutText"
+            }
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Link"
+            }
+          },
+          "image" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "firstYear" : {
+            "type" : "string"
+          },
+          "lastYear" : {
+            "type" : "string"
+          },
+          "albums" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "artists" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "popularity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Average popularity of the albums, 0..100"
+          },
+          "myRating" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Average own rating of the albums, 1..10"
+          },
+          "decades" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "Albums per decade, e.g. {\"1990s\": 26}"
+          },
+          "topArtists" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "topLabels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "countries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "cities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "\"<city>, <country>\", e.g. Manchester, UK"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "country" : {
+            "type" : "string",
+            "description" : "Country as in the albums (where the artists come from; the city need not lie in it)"
+          },
+          "countryIso" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "region" : {
+            "description" : "Region: text, or per language"
+          },
+          "lat" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "lon" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "share" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "scene" : {
+            "$ref" : "#/components/schemas/Scene"
+          },
+          "venues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Venue"
+            }
+          },
+          "genres" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "styles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "typicalStyles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "bounds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "number",
+                "format" : "double"
+              }
+            },
+            "description" : "[[south, west], [north, east]]"
+          },
+          "outline" : { },
+          "boundsSource" : {
+            "type" : "string"
+          },
+          "raw" : {
+            "description" : "Raw values from the sources"
+          }
+        }
+      },
+      "CityRef" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "City key \"<city>, <country>\" (link to GET /city?key=…)"
+          },
+          "lat" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "lon" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "Country" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "description" : "Short description: text, or per language, e.g. {\"de\": \"…\"}"
+          },
+          "about" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AboutText"
+            }
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Link"
+            }
+          },
+          "image" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "firstYear" : {
+            "type" : "string"
+          },
+          "lastYear" : {
+            "type" : "string"
+          },
+          "albums" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "artists" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "popularity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Average popularity of the albums, 0..100"
+          },
+          "myRating" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Average own rating of the albums, 1..10"
+          },
+          "decades" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "Albums per decade, e.g. {\"1990s\": 26}"
+          },
+          "topArtists" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "topLabels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "countries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "cities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "code" : {
+            "type" : "string",
+            "description" : "Country as in the albums, e.g. UK or Germany (filter value)"
+          },
+          "iso" : {
+            "type" : "string",
+            "description" : "ISO 3166-1 code, e.g. GB"
+          },
+          "name" : {
+            "description" : "Name per language, e.g. {\"en\": \"Germany\", \"de\": \"Deutschland\"}"
+          },
+          "flag" : {
+            "type" : "string"
+          },
+          "lat" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "lon" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "scene" : {
+            "$ref" : "#/components/schemas/Scene"
+          },
+          "genres" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "styles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "typicalStyles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "bounds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "number",
+                "format" : "double"
+              }
+            },
+            "description" : "[[south, west], [north, east]]"
+          },
+          "outline" : {
+            "description" : "Outline for the map (GeoJSON-like)"
+          },
+          "boundsSource" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Credit" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Genre" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "description" : "Short description: text, or per language, e.g. {\"de\": \"…\"}"
+          },
+          "about" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AboutText"
+            }
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Link"
+            }
+          },
+          "image" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "firstYear" : {
+            "type" : "string"
+          },
+          "lastYear" : {
+            "type" : "string"
+          },
+          "albums" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "artists" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "popularity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Average popularity of the albums, 0..100"
+          },
+          "myRating" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Average own rating of the albums, 1..10"
+          },
+          "decades" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "Albums per decade, e.g. {\"1990s\": 26}"
+          },
+          "topArtists" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "topLabels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "countries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "cities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "lastfmReach" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "discogsReleases" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "origin" : {
+            "$ref" : "#/components/schemas/Origin"
+          },
+          "parentGenres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "otherParentGenres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Parent genres outside the collection, as plain text"
+          },
+          "subgenres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "otherSubgenres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Subgenres outside the collection, as plain text"
+          },
+          "styles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "typicalStyles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          }
+        }
+      },
+      "LabelRelease" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "catno" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Link" : {
+        "type" : "object",
+        "properties" : {
+          "portal" : {
+            "type" : "string",
+            "description" : "Short site name: rateyourmusic, allmusic, wikidata, wikipedia, discogs, discogsMaster, musicbrainz, bandcamp, youtube, …; unknown sites by their domain"
+          },
+          "lang" : {
+            "type" : "string",
+            "description" : "Language, for wikipedia links"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NamedCount" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Origin" : {
+        "type" : "object",
+        "properties" : {
+          "year" : {
+            "type" : "string"
+          },
+          "countries" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "PagedResponseAlbum" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Album"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PeriodHighlight" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string",
+            "description" : "Album key for GET /albums/{year}/{stem}"
+          },
+          "albumArtists" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "releaseYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "myRating" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "popularity" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PeriodSummary" : {
+        "type" : "object",
+        "properties" : {
+          "year" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Set for a year"
+          },
+          "decade" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "First year of the decade, e.g. 1970; set for a year and a decade"
+          },
+          "totals" : {
+            "$ref" : "#/components/schemas/PeriodTotals"
+          },
+          "years" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PeriodYearCount"
+            },
+            "description" : "Decade only: albums per year, share of the decade"
+          },
+          "genres" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            },
+            "description" : "All genres with number and share of the albums"
+          },
+          "styles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "typicalStyles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            },
+            "description" : "Styles at least 1.5 times as frequent as in the whole collection (lift)"
+          },
+          "countries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            },
+            "description" : "Countries by code"
+          },
+          "cities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            },
+            "description" : "Cities by key \"<city>, <country>\" with name and country"
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "artists" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            },
+            "description" : "Album artists (albumArtist, not artist)"
+          },
+          "highlights" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PeriodHighlight"
+            },
+            "description" : "The most important albums: own rating and popularity"
+          },
+          "text" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "AI-written text per language, e.g. {\"de\": \"…\"}"
+          },
+          "textSource" : {
+            "$ref" : "#/components/schemas/PeriodTextSource"
+          }
+        }
+      },
+      "PeriodTextSource" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "ai"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "generatedAt" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PeriodTotals" : {
+        "type" : "object",
+        "properties" : {
+          "albums" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "share" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Share of the whole collection (0..1)"
+          },
+          "artists" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "labels" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "countries" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cities" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "myRating" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Average own rating (1..10) of the rated albums"
+          },
+          "popularity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Average popularity (0..100)"
+          },
+          "firstYear" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Decade only"
+          },
+          "lastYear" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Decade only"
+          }
+        }
+      },
+      "PeriodYearCount" : {
+        "type" : "object",
+        "properties" : {
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "albums" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "share" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "Publisher" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "discogsId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "disambiguation" : {
+            "type" : "string"
+          },
+          "labelCode" : {
+            "type" : "string"
+          },
+          "description" : {
+            "description" : "Short description: text, or per language"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "area" : {
+            "type" : "string"
+          },
+          "city" : {
+            "$ref" : "#/components/schemas/CityRef"
+          },
+          "founded" : {
+            "type" : "string"
+          },
+          "dissolved" : {
+            "type" : "string"
+          },
+          "parentLabel" : {
+            "type" : "string"
+          },
+          "sublabels" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "description" : "Sublabels by name"
+          },
+          "genres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "styles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "tags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "aliases" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "website" : {
+            "type" : "string"
+          },
+          "bandcamp" : {
+            "type" : "string"
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Link"
+            }
+          },
+          "about" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AboutText"
+            }
+          },
+          "image" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "firstYear" : {
+            "type" : "string"
+          },
+          "lastYear" : {
+            "type" : "string"
+          },
+          "myRating" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "myRatedAlbums" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "communityRating" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "communityVotes" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Review" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "author" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string"
+          },
+          "rating" : {
+            "type" : "string"
+          },
+          "ratingMax" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "Third-party text: shorten on the public page and link to url"
+          },
+          "license" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Scene" : {
+        "type" : "object",
+        "properties" : {
+          "artists" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SceneEntry"
+            }
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SceneEntry"
+            }
+          },
+          "genres" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SceneEntry"
+            }
+          },
+          "venues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SceneEntry"
+            }
+          }
+        }
+      },
+      "SceneEntry" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "nameDe" : {
+            "type" : "string"
+          },
+          "wikidata" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Style" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "description" : "Short description: text, or per language, e.g. {\"de\": \"…\"}"
+          },
+          "about" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AboutText"
+            }
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Link"
+            }
+          },
+          "image" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "firstYear" : {
+            "type" : "string"
+          },
+          "lastYear" : {
+            "type" : "string"
+          },
+          "albums" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "artists" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "popularity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Average popularity of the albums, 0..100"
+          },
+          "myRating" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Average own rating of the albums, 1..10"
+          },
+          "decades" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "Albums per decade, e.g. {\"1990s\": 26}"
+          },
+          "topArtists" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "topLabels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "countries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "cities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "lastfmReach" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "discogsReleases" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "origin" : {
+            "$ref" : "#/components/schemas/Origin"
+          },
+          "parentGenres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "otherParentGenres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "subgenres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "otherSubgenres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "genres" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "relatedStyles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          }
+        }
+      },
+      "Track" : {
+        "type" : "object",
+        "properties" : {
+          "position" : {
+            "type" : "string",
+            "description" : "A1, B2 on vinyl, otherwise 1, 2, …"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "duration" : {
+            "type" : "string",
+            "description" : "As text, e.g. 2:21; may be empty"
+          },
+          "credits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Credit"
+            }
+          }
+        }
+      },
+      "Venue" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "nameDe" : {
+            "type" : "string"
+          },
+          "lat" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "lon" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "opened" : {
+            "type" : "string",
+            "description" : "Year as text, empty when unknown"
+          },
+          "closed" : {
+            "type" : "string"
+          },
+          "historic" : {
+            "type" : "boolean",
+            "description" : "Closed or no longer used as a venue"
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "Venue, Club, Theatre, Concert hall, …"
+          },
+          "wikidata" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Video" : {
+        "type" : "object",
+        "properties" : {
+          "url" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "duration" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Seconds"
+          }
+        }
+      },
+      "WikipediaArticle" : {
+        "type" : "object",
+        "properties" : {
+          "lang" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "type" : "string",
+            "description" : "Introduction"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "Whole article (can be large)"
+          },
+          "license" : {
+            "type" : "string"
+          }
+        }
+      },
+      "World" : {
+        "type" : "object",
+        "properties" : {
+          "totals" : {
+            "$ref" : "#/components/schemas/WorldTotals"
+          },
+          "countries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WorldCountry"
+            }
+          },
+          "cities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "genres" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "styles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          },
+          "artists" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryCount"
+            }
+          }
+        }
+      },
+      "WorldCountry" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "iso" : {
+            "type" : "string"
+          },
+          "name" : {
+            "description" : "Name per language, e.g. {\"en\": \"Germany\"}"
+          },
+          "albums" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "artists" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cities" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "share" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "lat" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "lon" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "bounds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "number",
+                "format" : "double"
+              }
+            },
+            "description" : "[[south, west], [north, east]]"
+          }
+        }
+      },
+      "WorldTotals" : {
+        "type" : "object",
+        "properties" : {
+          "albums" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "artists" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "labels" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "countries" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cities" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "firstYear" : {
+            "type" : "string"
+          },
+          "lastYear" : {
+            "type" : "string"
+          },
+          "myRating" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "popularity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "decades" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "Albums per decade, e.g. {\"1990s\": 26}"
+          }
+        }
+      },
+      "YearsAndDecadesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "releaseYears" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "decades" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags" : [ {
+    "name" : "AlbumArtist",
+    "description" : "Details about album artists"
+  }, {
+    "name" : "Albums",
+    "description" : "Operations on the album collection"
+  }, {
+    "name" : "City",
+    "description" : "Details about cities"
+  }, {
+    "name" : "Country",
+    "description" : "Details about countries"
+  }, {
+    "name" : "Decade",
+    "description" : "Details about decades"
+  }, {
+    "name" : "Genre",
+    "description" : "Details about genres"
+  }, {
+    "name" : "Publisher",
+    "description" : "Details about publishers (labels)"
+  }, {
+    "name" : "SQLite",
+    "description" : "Test der SQLite-Anbindung"
+  }, {
+    "name" : "Style",
+    "description" : "Details about styles"
+  }, {
+    "name" : "World",
+    "description" : "World overview data"
+  }, {
+    "name" : "Year",
+    "description" : "Details about years"
+  }, {
+    "name" : "YearsAndDecades",
+    "description" : "Operations on the album collection"
+  } ],
+  "paths" : {
+    "/albumArtist" : {
+      "get" : {
+        "summary" : "Get album artist details",
+        "description" : "Returns the details of an album artist Either 'name' or 'discogsId' must be given; 'discogsId' takes precedence if both are set.",
+        "tags" : [ "AlbumArtist" ],
+        "parameters" : [ {
+          "description" : "Discogs id of the album artist",
+          "name" : "discogsId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Album artist name (exact match, case-insensitive)",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Album artist ",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AlbumArtist"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Neither 'name' nor 'discogsId' given"
+          },
+          "404" : {
+            "description" : "Album artist not found"
+          }
+        }
+      }
+    },
+    "/albums" : {
+      "get" : {
+        "summary" : "Get albums",
+        "description" : "Returns a paginated, filterable and sortable list of albums. Each album holds only the list fields; GET /albums/{year}/{stem} returns all details. Invalid parameters (negative page, malformed dates) return 400.",
+        "tags" : [ "Albums" ],
+        "parameters" : [ {
+          "description" : "Filter added date from (ISO yyyy-MM-dd, inclusive)",
+          "name" : "addedDateFrom",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter added date to (ISO yyyy-MM-dd, inclusive)",
+          "name" : "addedDateTo",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by album artist (exact match on an array element, case-insensitive)",
+          "name" : "albumArtist",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by artist name (exact match, case-insensitive)",
+          "name" : "artist",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by city (exact match, case-insensitive)",
+          "name" : "city",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by country (exact match, case-insensitive)",
+          "name" : "country",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by decade of years",
+          "name" : "decade",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Filter by fan flag",
+          "name" : "fan",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter by favorite flag",
+          "name" : "favorite",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter by genre (exact match on an array element, case-insensitive)",
+          "name" : "genre",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by hasVideo flag",
+          "name" : "hasVideo",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter last played date from (ISO yyyy-MM-dd, inclusive)",
+          "name" : "lastPlayedDateFrom",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter last played date to (ISO yyyy-MM-dd, inclusive)",
+          "name" : "lastPlayedDateTo",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by owned flag",
+          "name" : "owned",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Page index (0-based)",
+          "name" : "page",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "description" : "Filter by publisher (exact match on an array element, case-insensitive)",
+          "name" : "publisher",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by exact rating (takes precedence over ratingMin/Max)",
+          "name" : "rating",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Filter by maximum rating (inclusive)",
+          "name" : "ratingMax",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Filter by minimum rating (inclusive)",
+          "name" : "ratingMin",
+          "in" : "query",
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "description" : "Filter by reissue flag",
+          "name" : "reissue",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter release date from (ISO yyyy-MM-dd, inclusive)",
+          "name" : "releaseDateFrom",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter release date to (ISO yyyy-MM-dd, inclusive)",
+          "name" : "releaseDateTo",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by exact release year",
+          "name" : "releaseYear",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Filter by text string (contains, case-insensitive)",
+          "name" : "search",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Page size (at most 1000; larger values are reduced to it)",
+          "name" : "size",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        }, {
+          "description" : "Sort field: artist | albumArtist | title | releaseYear | releaseDate | addedDate | lastPlayedDate | country | city | rating | popularity",
+          "name" : "sortBy",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Sort direction: asc | desc (default: asc)",
+          "name" : "sortDir",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "default" : "asc"
+          }
+        }, {
+          "description" : "Filter by style (exact match on an array element, case-insensitive)",
+          "name" : "style",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by tino flag",
+          "name" : "tino",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter by album title (exact match, case-insensitive)",
+          "name" : "title",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Filter by wire flag",
+          "name" : "wire",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "Filter by wishlist flag",
+          "name" : "wishlist",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PagedResponseAlbum"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/albums/{year}/{stem}" : {
+      "get" : {
+        "summary" : "Get album details",
+        "description" : "Returns one album with all details (tracks, credits, links, Wikipedia, reviews, …). The address is the album's key <releaseYear>/<cover stem>, e.g. /albums/1979/germs--gi.",
+        "tags" : [ "Albums" ],
+        "parameters" : [ {
+          "description" : "Cover stem as in the key, e.g. germs--gi",
+          "name" : "stem",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Release year as in the key, e.g. 1979",
+          "name" : "year",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The album",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AlbumDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No album with this key"
+          }
+        }
+      }
+    },
+    "/city" : {
+      "get" : {
+        "summary" : "Get city details",
+        "description" : "Returns the details of a city. One of 'name' or 'key' must be given; 'key' takes precedence if both are set. A name that matches no entry is also tried as key. City names can be ambiguous; use 'key' (e.g. \"Osaka, Japan\") to pick a specific city.",
+        "tags" : [ "City" ],
+        "parameters" : [ {
+          "description" : "City key (exact match, case-insensitive), e.g. Osaka, Japan",
+          "name" : "key",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "City name (exact match, case-insensitive), e.g. Osaka",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "City",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/City"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "None of 'name' or 'key' given"
+          },
+          "404" : {
+            "description" : "City not found"
+          }
+        }
+      }
+    },
+    "/country" : {
+      "get" : {
+        "summary" : "Get country details",
+        "description" : "Returns the details of a country. One of 'name', 'key' or 'iso' must be given; precedence: iso, key, name. A name that matches no entry is also tried as key.",
+        "tags" : [ "Country" ],
+        "parameters" : [ {
+          "description" : "ISO 3166-1 code of the country, e.g. JP (case-insensitive)",
+          "name" : "iso",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Country key (exact match, case-insensitive); same as 'code', e.g. Germany",
+          "name" : "key",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Country name as in 'code' or any language of 'name' (exact match, case-insensitive), e.g. Germany",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Country",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Country"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "None of 'name', 'key' or 'iso' given"
+          },
+          "404" : {
+            "description" : "Country not found"
+          }
+        }
+      }
+    },
+    "/decade" : {
+      "get" : {
+        "summary" : "Get decade details",
+        "description" : "Summary of a decade computed from the albums, with albums per year, plus the AI text.",
+        "tags" : [ "Decade" ],
+        "parameters" : [ {
+          "description" : "First year of the decade, e.g. 1980 (1980s also works)",
+          "example" : "1980",
+          "name" : "decade",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The decade",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PeriodSummary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "'decade' not given or not a number"
+          },
+          "404" : {
+            "description" : "No albums in this decade"
+          }
+        }
+      }
+    },
+    "/genre" : {
+      "get" : {
+        "summary" : "Get genre details",
+        "description" : "Returns the details of a genre. One of 'name' or 'key' must be given; 'key' takes precedence if both are set. A name that matches no entry is also tried as key.",
+        "tags" : [ "Genre" ],
+        "parameters" : [ {
+          "description" : "Genre key (exact match, case-insensitive), e.g. Rock",
+          "name" : "key",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Genre name (exact match, case-insensitive), e.g. Rock",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Genre",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Genre"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "None of 'name' or 'key' given"
+          },
+          "404" : {
+            "description" : "Genre not found"
+          }
+        }
+      }
+    },
+    "/publisher" : {
+      "get" : {
+        "summary" : "Get publisher details",
+        "description" : "Returns the details of a publisher (label) Either 'name' or 'discogsId' must be given; 'discogsId' takes precedence if both are set.",
+        "tags" : [ "Publisher" ],
+        "parameters" : [ {
+          "description" : "Discogs id of the publisher",
+          "name" : "discogsId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Publisher name (exact match, case-insensitive)",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Publisher ",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Publisher"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Neither 'name' nor 'discogsId' given"
+          },
+          "404" : {
+            "description" : "Publisher not found"
+          }
+        }
+      }
+    },
+    "/sqlite/version" : {
+      "get" : {
+        "summary" : "SQLite-Version",
+        "description" : "Liefert das Ergebnis von SELECT sqlite_version().",
+        "tags" : [ "SQLite" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "text/plain" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/style" : {
+      "get" : {
+        "summary" : "Get style details",
+        "description" : "Returns the details of a style. One of 'name' or 'key' must be given; 'key' takes precedence if both are set. A name that matches no entry is also tried as key.",
+        "tags" : [ "Style" ],
+        "parameters" : [ {
+          "description" : "Style key (exact match, case-insensitive), e.g. Post Rock",
+          "name" : "key",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Style name (exact match, case-insensitive), e.g. Post Rock",
+          "name" : "name",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Style",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Style"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "None of 'name' or 'key' given"
+          },
+          "404" : {
+            "description" : "Style not found"
+          }
+        }
+      }
+    },
+    "/world" : {
+      "get" : {
+        "summary" : "Get world data",
+        "description" : "Returns the overview of the whole collection for the globe view, unchanged from music.db. Supports ETag / If-None-Match.",
+        "tags" : [ "World" ],
+        "parameters" : [ {
+          "name" : "Accept-Encoding",
+          "in" : "header",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "If-None-Match",
+          "in" : "header",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The world overview",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/World"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "The overview is missing in music.db"
+          },
+          "304" : {
+            "description" : "The overview has not changed since the ETag sent in If-None-Match"
+          }
+        }
+      }
+    },
+    "/year" : {
+      "get" : {
+        "summary" : "Get year details",
+        "description" : "Summary of a release year computed from the albums (genres, styles, countries, cities, labels, artists, highlights) plus the AI text.",
+        "tags" : [ "Year" ],
+        "parameters" : [ {
+          "description" : "Year, e.g. 1979",
+          "example" : "1979",
+          "name" : "year",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The year",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PeriodSummary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "'year' not given or not a number"
+          },
+          "404" : {
+            "description" : "No albums in this year"
+          }
+        }
+      }
+    },
+    "/yearsAndDecades" : {
+      "get" : {
+        "summary" : "Get all found years and corresponding decades",
+        "description" : "Returns a two lists of years and decades.",
+        "tags" : [ "YearsAndDecades" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/YearsAndDecadesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "info" : {
+    "title" : "Albums API",
+    "version" : "1.0.0",
+    "description" : "Backend API for the HSS music collection"
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ]
+}

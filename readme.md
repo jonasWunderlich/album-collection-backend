@@ -2,13 +2,13 @@
 
 # 💿 Album Collection Backend
 
-**Ein schnelles, datenbankfreies REST-Backend für eine private Musiksammlung mit rund 68.000 Alben.**
+**Ein schnelles REST-Backend für eine private Musiksammlung mit rund 53.000 Alben, gelesen aus einer SQLite-Datei.**
 
 [![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
 [![Quarkus](https://img.shields.io/badge/Quarkus-3.33-4695EB?logo=quarkus&logoColor=white)](https://quarkus.io)
 [![GraalVM Native](https://img.shields.io/badge/GraalVM-Native%20Image-F29111?logo=oracle&logoColor=white)](https://www.graalvm.org/)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-Swagger%20UI-85EA2D?logo=swagger&logoColor=black)](#-api-dokumentation)
-[![Keine Datenbank](https://img.shields.io/badge/Datenbank-keine-lightgrey)](#-was-ist-das-besondere)
+[![SQLite](https://img.shields.io/badge/Daten-SQLite%20(nur%20lesen)-003B57?logo=sqlite&logoColor=white)](#-datenquellen)
 
 [Was ist das Besondere?](#-was-ist-das-besondere) ·
 [Endpunkte](#-endpunkte) ·
@@ -24,14 +24,15 @@
 
 Dieses Backend liefert alles, was das Frontend einer großen Plattensammlung braucht: Alben mit Filtern, Sortierung und Volltextsuche, dazu Detailseiten zu Album-Artists, Labels, Ländern, Städten, Genres, Styles, Jahren und Jahrzehnten sowie eine Weltkarten-Übersicht.
 
-Die Daten entstehen in einer externen Build-Pipeline als JSON-Dateien. Das Backend lädt sie beim Start komplett in den Arbeitsspeicher und beantwortet jede Anfrage direkt daraus. Das Frontend wird statisch aus demselben Prozess ausgeliefert, es ist also **ein einziges Programm** für die ganze Anwendung.
+Die Daten erzeugt der Crawler als eine SQLite-Datei `music.db`. Das Backend liest sie nur: die Albumliste beim Start in den Arbeitsspeicher (damit Filter, Sortierung und Suche schnell bleiben), alles andere (Album-Details, Künstler, Labels, Länder, Städte, Genres, Styles, Weltübersicht, KI-Texte) bei Bedarf direkt aus der Datei. Die Datei liegt neben dem Programm und wird unabhängig davon ausgetauscht: neue Datei, Neustart, fertig. Das Frontend wird statisch aus demselben Prozess ausgeliefert, es ist also **ein einziges Programm** für die ganze Anwendung.
 
 ```mermaid
 flowchart LR
-    P[Build-Pipeline] -->|JSON-Dateien| B
+    P[Crawler] -->|music.db| D[(SQLite-Datei)]
+    D --> B
     subgraph B[Quarkus Backend · ein Prozess]
         direction TB
-        M[(Alles im<br/>Arbeitsspeicher)]
+        M[Albumliste im<br/>Arbeitsspeicher]
         R[REST-API]
         F[Statisches Frontend]
         M --> R
@@ -44,19 +45,20 @@ flowchart LR
 
 | | |
 |---|---|
-| 🗄️ **Keine Datenbank** | Die komplette Sammlung (`library.json`, ca. 55 MB, ~68.000 Einträge) liegt im Speicher. Kein Datenbankserver, kein Schema, keine Migrationen. |
+| 🗄️ **Kein Datenbankserver** | Die Daten liegen in einer einzigen SQLite-Datei (`music.db`), die nur gelesen wird. Kein Server, keine Migrationen; Daten und Programm werden unabhängig ausgetauscht. |
 | ⚡ **Schnell** | Beim Start wird alles vorbereitet: Suchtexte in Kleinschreibung, geparste Datumswerte, Indizes für Artist, Land, Stadt, Genre, Style und Label, einmal vorsortierte Listen pro Sortierfeld. Eine Anfrage vergleicht nur noch fertige Werte. Wiederkehrende Strings werden geteilt, damit der Speicherbedarf klein bleibt. |
 | 📦 **Ein natives Executable** | Mit GraalVM entsteht ein natives Programm für Linux, macOS oder Windows. Kein Docker, kein Webserver, keine JVM auf dem Zielsystem nötig. |
 | 🎯 **Exakte Filter** | Filter wie `genre=Rock` treffen genau `Rock`, nicht `Hard Rock` oder `Rock & Roll`. Groß-/Kleinschreibung ist egal, bei Listenfeldern zählt jedes einzelne Element. |
-| 🌍 **Robust beim Start** | Nur `library.json` ist Pflicht. Fehlt eine der Detail-Dateien, startet die Anwendung trotzdem mit einer Warnung und der betroffene Endpunkt liefert `404`. |
+| 🌍 **Klare Fehler beim Start** | Fehlt `music.db` oder passt ihre `schemaVersion` nicht, bricht der Start mit einer klaren Meldung ab. Einzelne Werte in einer Zeile, die nicht zum Modell passen, bleiben leer und werden einmal pro Feld geloggt, statt die Anfrage scheitern zu lassen. |
 | 🗜️ **Schlanke Übertragung** | Antworten werden je nach `Accept-Encoding` komprimiert. `/world` liegt bereits beim Start gzip-komprimiert vor und unterstützt `ETag` / `304 Not Modified`. |
-| 📖 **Selbstdokumentierend** | Alle Endpunkte stehen mit Parametern und Antwortcodes in der OpenAPI-Spezifikation und in der Swagger UI. |
+| 📖 **Typisiert & selbstdokumentierend** | Jede Antwort hat ein Java-Modell. Alle Endpunkte stehen mit Parametern, Antwortcodes und Modellen in der OpenAPI-Spezifikation, daraus generiert das Frontend seine Typen. |
 
 ## 🔌 Endpunkte
 
 | Methode | Pfad | Beschreibung | Parameter |
 |---|---|---|---|
 | `GET` | [`/albums`](#-get-albums) | Alben filtern, sortieren, durchsuchen, seitenweise | [viele](#filter) |
+| `GET` | [`/albums/{year}/{stem}`](#get-albumsyearstem) | Ein Album mit allen Details | Album-`key`, z. B. `1979/germs--gi` |
 | `GET` | [`/yearsAndDecades`](#get-yearsanddecades) | Alle vorhandenen Erscheinungsjahre und Jahrzehnte | – |
 | `GET` | [`/albumArtist`](#get-albumartist--publisher) | Details zu einem Album-Artist | `name` oder `discogsId` |
 | `GET` | [`/publisher`](#get-albumartist--publisher) | Details zu einem Label | `name` oder `discogsId` |
@@ -67,6 +69,7 @@ flowchart LR
 | `GET` | [`/year`](#get-year--decade) | Details zu einem Jahr | `year` |
 | `GET` | [`/decade`](#get-year--decade) | Details zu einem Jahrzehnt | `decade` |
 | `GET` | [`/world`](#get-world) | Die komplette Weltübersicht | – |
+| `GET` | `/sqlite/version` | SQLite-Version (Treiber-Test im Native Image) | – |
 
 Alle Detail-Endpunkte antworten mit `400`, wenn kein Parameter übergeben wird, und mit `404`, wenn nichts gefunden wird.
 
@@ -74,7 +77,7 @@ Alle Detail-Endpunkte antworten mit `400`, wenn kein Parameter übergeben wird, 
 
 ### 📀 GET /albums
 
-Das Herzstück: eine gefilterte, sortierte und seitenweise Liste von Alben. Versteckte Alben (`hidden: true`) werden nie ausgeliefert.
+Das Herzstück: eine gefilterte, sortierte und seitenweise Liste von Alben. Jedes Album enthält nur die Listenfelder; alle Details liefert [`GET /albums/{year}/{stem}`](#get-albumsyearstem) über den `key`.
 
 ```http
 GET /albums?genre=Krautrock&decade=1970&sortBy=rating&sortDir=desc&size=10
@@ -115,6 +118,7 @@ Ungültige Werte wie eine negative Seite oder ein falsches Datumsformat ergeben 
 {
   "content": [
     {
+      "key": "1971/can--tago-mago",
       "albumArtist": ["Can"],
       "artist": "Can",
       "title": "Tago Mago",
@@ -128,7 +132,7 @@ Ungültige Werte wie eine negative Seite oder ein falsches Datumsformat ergeben 
       "country": "Germany",
       "city": "Cologne",
       "rating": 5.0,
-      "popularity": 0.87,
+      "popularity": 87,
       "reissue": false,
       "fan": true,
       "favorite": true,
@@ -136,8 +140,7 @@ Ungültige Werte wie eine negative Seite oder ein falsches Datumsformat ergeben 
       "tino": false,
       "wire": true,
       "wishlist": false,
-      "hidden": false,
-      "dateFirstRelease": "1971-02-01",
+      "firstReleaseDate": "1971-02-01",
       "urlAlbum": "…",
       "urlArtist": "…",
       "urlCover": "…",
@@ -159,20 +162,28 @@ Die Werte sind ein erfundenes Beispiel, die Felder entsprechen dem Modell `com.h
 
 ---
 
+### GET /albums/{year}/{stem}
+
+Ein Album mit allen Details (Modell `AlbumDetail`): die Felder der Liste plus z. B. `type`, `releaseCountry`, `tracks`, `credits`, `bandcampCredits`, `notes`, `videos`, `links`, `wikipedia`, `reviews`, `bandcamp`. Die Adresse ist der `key` des Albums aus der Liste (`<releaseYear>/<Cover-Stamm>`, wie der Cover-Pfad). Jedes Detail ist optional, leere Felder fehlen in der Antwort.
+
+```http
+GET /albums/1979/germs--gi
+```
+
 ### GET /yearsAndDecades
 
-Alle vorhandenen Erscheinungsjahre und Jahrzehnte als Listen, z. B. für Filter-Auswahlen im Frontend. Quelle ist `releaseYears.json`.
+Alle vorhandenen Erscheinungsjahre und Jahrzehnte, neueste zuerst, z. B. für Filter-Auswahlen im Frontend. Wird aus der Albumliste berechnet.
 
 ```json
 {
-  "releaseYears": ["1967", "1968", "…"],
-  "decades": ["1960", "1970", "…"]
+  "releaseYears": ["2026", "2025", "…"],
+  "decades": ["2020", "2010", "…"]
 }
 ```
 
 ### GET /albumArtist · /publisher
 
-Details zu einem Album-Artist (`albumArtists.json`) oder einem Label (`publisher.json`). Der Eintrag wird so zurückgegeben, wie er in der Datei steht.
+Details zu einem Album-Artist (Tabelle `artist`, Modell `AlbumArtist`) oder einem Label (Tabelle `label`, Modell `Publisher`). Beim Start werden nur Namen und Discogs-IDs eingelesen, der Eintrag selbst kommt pro Anfrage aus `music.db`.
 
 ```http
 GET /albumArtist?name=Can
@@ -186,7 +197,7 @@ GET /publisher?discogsId=23528
 
 ### GET /country · /city · /genre · /style
 
-Details zu Ländern, Städten, Genres und Styles. Funktioniert wie `/publisher`, nur mit `name` und `key` statt `discogsId`.
+Details zu Ländern, Städten, Genres und Styles (Tabellen `country`, `city`, `genre`, `style`, gleichnamige Modelle). Funktioniert wie `/publisher`, nur mit `name` und `key` statt `discogsId`.
 
 ```http
 GET /city?name=Osaka
@@ -199,12 +210,12 @@ GET /style?name=Experimental
 
 - Gesucht wird exakt, Groß-/Kleinschreibung egal. `key` hat Vorrang vor `name`.
 - Ein `name` ohne Treffer wird zusätzlich als `key` probiert, `/city?name=Osaka, Japan` funktioniert also auch.
-- Städtenamen können mehrdeutig sein: `name` liefert den ersten Treffer, `key` (z. B. `Portland, United Kingdom`) die konkrete Stadt.
+- Städtenamen können mehrdeutig sein: `name` liefert den ersten Treffer, `key` (z. B. `Manchester, UK`) die konkrete Stadt.
 - Länder: `name` sucht im Feld `code` (z. B. `Germany`) und in allen Sprachen des Objekts `name` (`{"en": "Germany"}`). `iso` (z. B. `JP`) hat Vorrang vor `key` und `name`, leere `iso`-Werte werden ignoriert.
 
 ### GET /year · /decade
 
-Der passende Eintrag aus `year.json` bzw. `decade.json`.
+Zusammenfassung eines Erscheinungsjahres bzw. Jahrzehnts (Modell `PeriodSummary`): Anzahl und Anteil der Alben, Ø Bewertung und Popularität, Genres, Styles, typische Styles, Länder, Städte, Labels, Album-Artists, Highlights, beim Jahrzehnt zusätzlich Alben pro Jahr. Das Backend berechnet das beim ersten Aufruf aus der Albumliste (gleiche Regeln wie früher der Crawler) und merkt es sich. Nur der KI-Text (`text`, `textSource`) kommt aus der Tabelle `periodText`.
 
 ```http
 GET /year?year=2026
@@ -212,12 +223,12 @@ GET /decade?decade=1980
 GET /decade?decade=1980s
 ```
 
-- Der Wert darf in der Datei als Zahl (`2026`) oder als Text (`"2026"`) stehen.
-- Bei `decade` wird ein angehängtes `s` ignoriert, falls ohne nichts gefunden wird.
+- Bei `decade` wird ein angehängtes `s` ignoriert.
+- Kein Zahlenwert: `400`; keine Alben in dem Zeitraum: `404`.
 
 ### GET /world
 
-Liefert die komplette `world.json` unverändert. Die Datei wird beim Start geladen, auf gültiges JSON geprüft und einmal gzip-komprimiert. Der Endpunkt setzt ein `ETag`, bei unverändertem Inhalt antwortet er mit `304 Not Modified`.
+Liefert die Weltübersicht (`overview.content` mit `name = 'world'`, früher `world.json`) unverändert. Sie wird beim ersten Aufruf gelesen und einmal gzip-komprimiert. Der Endpunkt setzt ein `ETag`, bei unverändertem Inhalt antwortet er mit `304 Not Modified`.
 
 ```http
 GET /world
@@ -235,28 +246,31 @@ Beim Build wird die Spezifikation zusätzlich als Datei exportiert: `target/gene
 
 ## 🗂️ Datenquellen
 
-Die Dateien kommen aus einer externen Build-Pipeline und sind nicht Teil des Repositorys (`src/main/resources/` ist in `.gitignore`). Die Pipeline kopiert sie an folgende Orte:
+Alle Musikdaten stehen in **einer SQLite-Datei `music.db`**, die der Crawler bei jedem Export komplett neu baut. Aufbau, Typen und Regeln beschreibt der Vertrag [`docs/SQLITE-SCHNITTSTELLE.md`](docs/SQLITE-SCHNITTSTELLE.md) (Schema-Version 1). Die Datei ist nicht im Repository und nicht im Programm eingebaut:
 
-| Datei | Inhalt | Endpunkt | Pflicht |
-|---|---|---|:-:|
-| `library.json` | Alle Alben | `/albums` | ✅ |
-| `releaseYears.json` | Erscheinungsjahre | `/yearsAndDecades` | – |
-| `albumArtists.json` | Album-Artists | `/albumArtist` | – |
-| `publisher.json` | Labels | `/publisher` | – |
-| `countries.json`, `cities.json` | Länder und Städte | `/country`, `/city` | – |
-| `genres.json`, `styles.json` | Genres und Styles | `/genre`, `/style` | – |
-| `year.json`, `decade.json` | Jahre und Jahrzehnte | `/year`, `/decade` | – |
-| `world.json` | Weltübersicht | `/world` | – |
-| `META-INF/resources/…` | Frontend (`index.html`, `style.css`, `main.js`, …) | `/` | – |
+| Umgebung | Ort | Einstellung |
+|---|---|---|
+| Entwicklung (`quarkus:dev`) | `src/main/data/music.db` | `%dev.music.db.path` |
+| Tests | wird aus Testdaten erzeugt: `target/test-music.db` | – |
+| Produktiv (Pi) | beliebig, z. B. neben dem Programm | `MUSIC_DB_PATH=/pfad/music.db` oder `-Dmusic.db.path=/pfad/music.db` (Standard: `music.db` im Arbeitsverzeichnis) |
 
-Alle Dateien liegen unter `src/main/resources/`. Alternativ lässt sich jede JSON-Datei über einen absoluten Pfad in `application.properties` einbinden, z. B.:
+Neue Musikdaten: Datei ersetzen, Backend neu starten. Ein Neubau ist nicht nötig. Die Datei wird nur lesend geöffnet.
 
-```properties
-library.json.path=/data/library.json
-publisher.json.path=/data/publisher.json
+| Tabelle | Endpunkt | Wann gelesen |
+|---|---|---|
+| `album` (Listenspalten) | `/albums`, `/yearsAndDecades`, `/year`, `/decade` | beim Start, in den Arbeitsspeicher |
+| `album` (ganze Zeile) | `/albums/{year}/{stem}` | pro Anfrage |
+| `artist`, `label`, `genre`, `style`, `country`, `city` | `/albumArtist`, `/publisher`, `/genre`, `/style`, `/country`, `/city` | Suchschlüssel beim Start, Eintrag pro Anfrage |
+| `periodText` | `/year`, `/decade` | pro Anfrage |
+| `overview` | `/world` | beim ersten Aufruf |
+
+**Frontend:** Ist `frontend.dir` gesetzt (bzw. `FRONTEND_DIR`), liefert Quarkus das Frontend aus diesem Ordner aus. Austauschen heißt dann nur: neuen Frontend-Build in den Ordner kopieren und die Seite neu laden, ohne Neubau und ohne Neustart. `index.html` geht mit `Cache-Control: no-cache` raus, Angular-Routen ohne passende Datei (z. B. `/album/1979/germs--gi`) bekommen `index.html`, die REST-Endpunkte bleiben unberührt. Ohne `frontend.dir` gilt wie bisher das eingebaute Frontend aus `src/main/resources/META-INF/resources/` (lokal, nicht im Repository).
+
+```bash
+MUSIC_DB_PATH=/home/pi/albums/music.db FRONTEND_DIR=/home/pi/albums/frontend ./albums-backend-1.0.0-SNAPSHOT-runner
 ```
 
-Die Cover-Bilder für das Frontend synchronisiert die Pipeline direkt mit dem Server.
+Die Datei `music.db` und der Frontend-Ordner sind damit beide unabhängig vom Programm austauschbar. Die Cover-Bilder liefert das Backend aus `/var/www/mymusic/cover` unter `/cover/…` aus.
 
 ## 🚀 Bauen & Starten
 
@@ -276,7 +290,11 @@ Mit Live-Reload und Swagger UI unter `http://localhost:8080/swagger-ui/`:
 ./mvnw clean package -Dnative -Dquarkus.analytics.disabled=true
 ```
 
-Das Ergebnis ist ein einzelnes Programm, das ohne zusätzliche Systemabhängigkeiten läuft. Die JSON-Dateien aus `src/main/resources/` werden mit eingebaut.
+Das Ergebnis ist ein einzelnes Programm, das ohne zusätzliche Systemabhängigkeiten läuft. Das Frontend aus `src/main/resources/META-INF/resources/` wird mit eingebaut, `music.db` nicht. Die SQLite-Bibliothek wird für die Plattform eingebettet, für die gebaut wird; für den Raspberry Pi also auf dem Pi selbst oder für `linux/arm64` bauen.
+
+```bash
+MUSIC_DB_PATH=/home/pi/albums/music.db ./albums-backend-1.0.0-SNAPSHOT-runner
+```
 
 ### Stoppen & Logs
 
@@ -297,21 +315,22 @@ tail -f target/quarkus-app/quarkus.log
 
 ```
 src/main/java/com/hss/
-├── album/        GET /albums – Laden, Indizes, Filter, Sortierung
+├── db/           music.db: Öffnen, Schema-Prüfung, Zeilen → typisierte Modelle (MusicDatabase, DbMapper)
+├── album/        GET /albums (Liste im Speicher, Filter, Sortierung) und GET /albums/{year}/{stem}
 ├── years/        GET /yearsAndDecades
+├── period/       GET /year, GET /decade (Zusammenfassungen aus der Albumliste + KI-Texte)
 ├── artist/       GET /albumArtist
 ├── publisher/    GET /publisher
 ├── country/      GET /country
 ├── city/         GET /city
 ├── genre/        GET /genre
 ├── style/        GET /style
-├── year/         GET /year
-├── decade/       GET /decade
 ├── world/        GET /world
-└── common/       Gemeinsame Bausteine (JsonEntityCatalog, PagedResponse, …)
+├── sqlite/       GET /sqlite/version
+└── common/       Gemeinsame Bausteine (Modelle, LookupIndex, PagedResponse, …)
 ```
 
-Ein neuer Detail-Typ ist schnell ergänzt: Die gemeinsame Logik steckt in `com.hss.common.JsonEntityCatalog`. Es reichen eine kleine Service-Klasse (Dateiname, ggf. zusätzliche Suchfelder) und eine Resource-Klasse.
+Ein neuer Detail-Typ: Modell (erbt von `DbRecord`), Service (Suchschlüssel per `LookupIndex`, Zeile per `MusicDatabase.row(…)`) und Resource. Spalten, die das Modell noch nicht kennt, werden unverändert mit ausgeliefert.
 
 ## ⚙️ Konfiguration
 
@@ -323,3 +342,14 @@ Die wichtigsten Einstellungen aus `application.properties`:
 | Komprimierung | aktiv (gzip/deflate/brotli je nach `Accept-Encoding`) |
 | CORS | aktiv, alle Origins erlaubt, Methoden `GET` und `POST` |
 | Swagger UI | immer eingebunden, unter `/swagger-ui` |
+| Frontend-Ordner | `frontend.dir` / `FRONTEND_DIR` (optional, sonst eingebautes Frontend) |
+| Musikdaten | `music.db.path` (Standard `music.db` im Arbeitsverzeichnis, im Dev-Modus `src/main/data/music.db`), überschreibbar mit `-Dmusic.db.path=…` oder `MUSIC_DB_PATH=…`; nur lesend geöffnet |
+
+## 🧪 SQLite-Treiber im Native Image prüfen
+
+Der Endpunkt `GET /sqlite/version` liefert das Ergebnis von `SELECT sqlite_version()`, z. B. `3.46.1`. Damit lässt sich prüfen, ob der xerial-Treiber samt nativer Bibliothek im nativen Executable auf dem Zielsystem läuft. Bei `UnsatisfiedLinkError` bzw. „No native library found for os.arch=aarch64“ auf `quarkus-jdbc-sqlite4j` wechseln (siehe Vertrag).
+
+```bash
+MUSIC_DB_PATH=/pfad/music.db ./albums-backend-1.0.0-SNAPSHOT-runner
+curl http://localhost:8080/sqlite/version
+```

@@ -1,18 +1,15 @@
 package com.hss.album;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hss.common.PagedResponse;
+import com.hss.db.MusicDatabase;
 import io.quarkus.runtime.Startup;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.BadRequestException;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -23,7 +20,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -31,12 +27,12 @@ import java.util.function.ToIntFunction;
 import java.util.function.Predicate;
 
 /**
- * Loads library.json on startup and provides filtering, sorting and pagination.
+ * Loads the album list (list columns of the {@code album} table in music.db) on startup and provides filtering,
+ * sorting and pagination.
  * <p>
  * Everything that does not depend on the request is computed once while loading, so a request only
  * compares prepared values:
  * <ul>
- *   <li>hidden albums are dropped right away,</li>
  *   <li>every album gets a lower-case search text and lower-case filter values,</li>
  *   <li>release, added and last played dates are parsed once (stored as epoch days),</li>
  *   <li>indexes map each artist, country, city, genre, style and publisher to its albums,</li>
@@ -57,7 +53,7 @@ public class AlbumService {
     /** Use a pre-sorted list instead of sorting the index hits once they make up more than 1/N of all albums. */
     private static final int PRESORTED_THRESHOLD_DIVISOR = 8;
 
-    /** Visible albums (hidden=true removed) in file order, with their prepared values. */
+    /** All albums in database order, with their prepared values. */
     private final List<Entry> entries;
 
     private final Map<String, List<Entry>> byArtist;
@@ -70,34 +66,27 @@ public class AlbumService {
     /** "field:asc" / "field:desc" → all albums in that order, same order as a stable per-request sort. */
     private final Map<String, List<Entry>> sorted = new ConcurrentHashMap<>();
 
+    /** The list columns of the album table; the details are read per album (AlbumDetailService). */
+    static final String LIST_SQL = """
+            SELECT "key", artist, title, albumArtist, genre, style, publisher, releaseYear, releaseDate,
+                   firstReleaseDate, country, city, state, rating, addedDate, lastPlayedDate, popularity,
+                   owned, wishlist, favorite, fan, reissue, tino, wire,
+                   urlCover, thumbHash, urlVideo, urlAlbum, urlArtist, urlWikipedia
+            FROM album
+            ORDER BY rowid
+            """;
+
     @Inject
-    public AlbumService(
-            ObjectMapper objectMapper,
-            @ConfigProperty(name = "library.json.path") Optional<String> externalPath) {
+    public AlbumService(MusicDatabase db) {
+        this(db.query(LIST_SQL, Album.class, rs -> readAlbum(db, rs)));
+    }
 
-        List<Album> loaded;
-        try {
-            if (externalPath.isPresent() && !externalPath.get().isBlank()) {
-                // Allow overriding via config property (useful for integration tests / different envs)
-                loaded = objectMapper.readValue(new File(externalPath.get()), new TypeReference<>() {});
-            } else {
-                // Default: load from classpath resource
-                try (InputStream is = getClass().getClassLoader().getResourceAsStream("library.json")) {
-                    if (is == null) {
-                        throw new IllegalStateException("library.json not found on classpath. " +
-                                "Set 'library.json.path' in application.properties to point to the file.");
-                    }
-                    loaded = objectMapper.readValue(is, new TypeReference<>() {});
-                }
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to load library.json", e);
-        }
-
+    /** Builds the indexes for the given albums (in this order). */
+    AlbumService(List<Album> loaded) {
         Map<String, String> pool = new HashMap<>();
         List<Entry> visible = new ArrayList<>(loaded.size());
         for (Album album : loaded) {
-            if (album != null && !Boolean.TRUE.equals(album.hidden)) {
+            if (album != null) {
                 shareStrings(album, pool);
                 visible.add(new Entry(album, pool));
             }
@@ -111,7 +100,76 @@ public class AlbumService {
         this.byStyle = index(e -> e.styles);
         this.byPublisher = index(e -> e.publishers);
 
-        LOG.infof("Loaded %d albums from library.json (%d visible)", loaded.size(), entries.size());
+        LOG.infof("Loaded %d albums from music.db", entries.size());
+    }
+
+    /** All albums in database order (for statistics such as the year and decade summaries). */
+    public List<Album> all() {
+        List<Album> result = new ArrayList<>(entries.size());
+        for (Entry e : entries) result.add(e.album);
+        return result;
+    }
+
+    private static Album readAlbum(MusicDatabase db, ResultSet rs) throws SQLException {
+        Album a = new Album();
+        a.key = rs.getString("key");
+        a.artist = rs.getString("artist");
+        a.title = rs.getString("title");
+        a.albumArtist = db.stringList(rs.getString("albumArtist"));
+        a.genre = db.stringList(rs.getString("genre"));
+        a.style = db.stringList(rs.getString("style"));
+        a.publisher = db.stringList(rs.getString("publisher"));
+        a.releaseYear = parseInteger(rs.getString("releaseYear"));
+        a.releaseDate = rs.getString("releaseDate");
+        a.firstReleaseDate = rs.getString("firstReleaseDate");
+        a.country = rs.getString("country");
+        a.city = rs.getString("city");
+        a.state = rs.getString("state");
+        a.rating = parseDouble(rs.getString("rating"));
+        a.addedDate = rs.getString("addedDate");
+        a.lastPlayedDate = rs.getString("lastPlayedDate");
+        a.popularity = parseInteger(rs.getString("popularity"));
+        a.owned = bool(rs, "owned");
+        a.wishlist = bool(rs, "wishlist");
+        a.favorite = bool(rs, "favorite");
+        a.fan = bool(rs, "fan");
+        a.reissue = bool(rs, "reissue");
+        a.tino = bool(rs, "tino");
+        a.wire = bool(rs, "wire");
+        a.urlCover = rs.getString("urlCover");
+        a.thumbHash = rs.getString("thumbHash");
+        a.urlVideo = blankToNull(rs.getString("urlVideo"));
+        a.urlAlbum = rs.getString("urlAlbum");
+        a.urlArtist = rs.getString("urlArtist");
+        a.urlWikipedia = rs.getString("urlWikipedia");
+        return a;
+    }
+
+    private static Boolean bool(ResultSet rs, String column) throws SQLException {
+        int value = rs.getInt(column);
+        return rs.wasNull() ? null : value != 0;
+    }
+
+    static Integer parseInteger(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return (int) Double.parseDouble(value.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    static Double parseDouble(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return Double.parseDouble(value.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value;
     }
 
     /**
@@ -276,7 +334,7 @@ public class AlbumService {
         if (p.tino != null) filters.add(e -> p.tino.equals(e.album.tino));
         if (p.wire != null) filters.add(e -> p.wire.equals(e.album.wire));
         if (p.wishlist != null) filters.add(e -> p.wishlist.equals(e.album.wishlist));
-        if (p.hasVideo != null) filters.add(e -> e.album.urlVideo != null);
+        if (p.hasVideo != null) filters.add(e -> p.hasVideo == (e.album.urlVideo != null));
 
         // ---- Year / decade filters ----
         if (p.releaseYear != null) filters.add(e -> p.releaseYear.equals(e.album.releaseYear));
@@ -347,7 +405,7 @@ public class AlbumService {
             case "country"        -> Comparator.comparing(a -> nullSafe(a.country));
             case "city"           -> Comparator.comparing(a -> nullSafe(a.city));
             case "rating"         -> Comparator.comparing(a -> nullSafeDouble(a.rating));
-            case "popularity"     -> Comparator.comparing(a -> nullSafeDouble(a.popularity));
+            case "popularity"     -> Comparator.comparing(a -> nullSafeInt(a.popularity));
             default               -> null;
         };
     }

@@ -1,11 +1,9 @@
 package com.hss.city;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.Operation;
-import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
@@ -26,15 +24,15 @@ public class CityResource {
     @GET
     @Operation(
             summary = "Get city details",
-            description = "Returns the details of a city from cities.json. " +
+            description = "Returns the details of a city. " +
                     "One of 'name' or 'key' must be given; 'key' takes precedence if both are set." +
                     " A name that matches no entry is also tried as key. City names can be ambiguous; use 'key' (e.g. \"Osaka, Japan\") to pick a specific city."
     )
-    @APIResponse(responseCode = "200", description = "City entry as stored in the JSON file",
-            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "200", description = "City",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = City.class)))
     @APIResponse(responseCode = "400", description = "None of 'name' or 'key' given")
     @APIResponse(responseCode = "404", description = "City not found")
-    public ObjectNode getCity(
+    public City getCity(
             @Parameter(description = "City name (exact match, case-insensitive), e.g. Osaka")
             @QueryParam("name") String name,
 

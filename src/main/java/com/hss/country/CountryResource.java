@@ -1,11 +1,9 @@
 package com.hss.country;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.Operation;
-import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
@@ -26,15 +24,15 @@ public class CountryResource {
     @GET
     @Operation(
             summary = "Get country details",
-            description = "Returns the details of a country from countries.json. " +
+            description = "Returns the details of a country. " +
                     "One of 'name', 'key' or 'iso' must be given; precedence: iso, key, name." +
                     " A name that matches no entry is also tried as key."
     )
-    @APIResponse(responseCode = "200", description = "Country entry as stored in the JSON file",
-            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.OBJECT)))
+    @APIResponse(responseCode = "200", description = "Country",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = Country.class)))
     @APIResponse(responseCode = "400", description = "None of 'name', 'key' or 'iso' given")
     @APIResponse(responseCode = "404", description = "Country not found")
-    public ObjectNode getCountry(
+    public Country getCountry(
             @Parameter(description = "Country name as in 'code' or any language of 'name' (exact match, case-insensitive), e.g. Germany")
             @QueryParam("name") String name,
 

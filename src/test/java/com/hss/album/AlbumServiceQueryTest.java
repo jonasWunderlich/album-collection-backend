@@ -1,6 +1,5 @@
 package com.hss.album;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hss.common.PagedResponse;
 import jakarta.ws.rs.BadRequestException;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,7 +11,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -38,13 +36,11 @@ class AlbumServiceQueryTest {
                     "releaseDate": "1975-01-01", "addedDate": "2021-01-01 10:00:00", "lastPlayedDate": "2025-01-01 09:00:00" },
                   { "artist": "Cluster", "title": "Zuckerzeit", "genre": ["Electronic"], "rating": 4.5,
                     "releaseDate": "1974-01-01", "addedDate": "2019-03-01 10:00:00" },
-                  { "artist": "Faust", "title": "Faust IV", "genre": ["Rock"], "hidden": true,
-                    "releaseDate": "1973-01-01", "lastPlayedDate": "2025-07-01 09:00:00" },
                   { "artist": "Harmonia", "title": "Musik von Harmonia", "genre": ["Electronic"],
                     "releaseDate": "1974", "addedDate": "not a date" }
                 ]
                 """);
-        service = new AlbumService(new ObjectMapper(), Optional.of(file.toString()));
+        service = AlbumTestData.service(file);
     }
 
     private List<String> titles(Consumer<AlbumFilterParams> setter) {
@@ -55,9 +51,8 @@ class AlbumServiceQueryTest {
     }
 
     @Test
-    void hiddenAlbumsAreNeverReturned() {
+    void allAlbumsInDatabaseOrder() {
         assertEquals(List.of("Tago Mago", "Neu! 75", "Zuckerzeit", "Musik von Harmonia"), titles(p -> {}));
-        assertEquals(List.of(), titles(p -> p.artist = "Faust"));
     }
 
     @Test
@@ -120,7 +115,7 @@ class AlbumServiceQueryTest {
         }
         Path file = tempDir.resolve("big.json");
         Files.writeString(file, "[" + String.join(",", albums) + "]");
-        AlbumService big = new AlbumService(new ObjectMapper(), Optional.of(file.toString()));
+        AlbumService big = AlbumTestData.service(file);
 
         AlbumFilterParams p = new AlbumFilterParams();
         p.size = 100_000;

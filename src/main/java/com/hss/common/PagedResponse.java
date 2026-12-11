@@ -1,5 +1,7 @@
 package com.hss.common;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
+
 import java.util.List;
 
 /**
@@ -7,6 +9,7 @@ import java.util.List;
  *
  * @param <T> the element type
  */
+@RegisterForReflection
 public class PagedResponse<T> {
 
     public List<T> content;
