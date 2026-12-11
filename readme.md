@@ -264,7 +264,13 @@ Neue Musikdaten: Datei ersetzen, Backend neu starten. Ein Neubau ist nicht nöti
 | `periodText` | `/year`, `/decade` | pro Anfrage |
 | `overview` | `/world` | beim ersten Aufruf |
 
-Das Frontend liegt (lokal, nicht im Repository) unter `src/main/resources/META-INF/resources/` und wird mit eingebaut. Die Cover-Bilder liefert das Backend aus `/var/www/mymusic/cover` unter `/cover/…` aus.
+**Frontend:** Ist `frontend.dir` gesetzt (bzw. `FRONTEND_DIR`), liefert Quarkus das Frontend aus diesem Ordner aus. Austauschen heißt dann nur: neuen Frontend-Build in den Ordner kopieren und die Seite neu laden, ohne Neubau und ohne Neustart. `index.html` geht mit `Cache-Control: no-cache` raus, Angular-Routen ohne passende Datei (z. B. `/album/1979/germs--gi`) bekommen `index.html`, die REST-Endpunkte bleiben unberührt. Ohne `frontend.dir` gilt wie bisher das eingebaute Frontend aus `src/main/resources/META-INF/resources/` (lokal, nicht im Repository).
+
+```bash
+MUSIC_DB_PATH=/home/pi/albums/music.db FRONTEND_DIR=/home/pi/albums/frontend ./albums-backend-1.0.0-SNAPSHOT-runner
+```
+
+Die Datei `music.db` und der Frontend-Ordner sind damit beide unabhängig vom Programm austauschbar. Die Cover-Bilder liefert das Backend aus `/var/www/mymusic/cover` unter `/cover/…` aus.
 
 ## 🚀 Bauen & Starten
 
@@ -336,6 +342,7 @@ Die wichtigsten Einstellungen aus `application.properties`:
 | Komprimierung | aktiv (gzip/deflate/brotli je nach `Accept-Encoding`) |
 | CORS | aktiv, alle Origins erlaubt, Methoden `GET` und `POST` |
 | Swagger UI | immer eingebunden, unter `/swagger-ui` |
+| Frontend-Ordner | `frontend.dir` / `FRONTEND_DIR` (optional, sonst eingebautes Frontend) |
 | Musikdaten | `music.db.path` (Standard `music.db` im Arbeitsverzeichnis, im Dev-Modus `src/main/data/music.db`), überschreibbar mit `-Dmusic.db.path=…` oder `MUSIC_DB_PATH=…`; nur lesend geöffnet |
 
 ## 🧪 SQLite-Treiber im Native Image prüfen
