@@ -129,6 +129,10 @@ public class AlbumDetail extends Album {
     @Schema(name = "Bandcamp")
     public static class Bandcamp {
         public String about;
+        @Schema(description = "Numeric Bandcamp album id, for the embedded player (EmbeddedPlayer/album=…)")
+        public Long albumId;
+        @Schema(description = "Numeric Bandcamp track id, for single-track releases (EmbeddedPlayer/track=…)")
+        public Long trackId;
     }
 
     @RegisterForReflection

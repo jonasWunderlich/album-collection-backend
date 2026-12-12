@@ -1,6 +1,6 @@
 # REST-API – Vertrag Backend → Frontend
 
-> Version **2** (2026-12-11, Umstellung auf SQLite). Maßgeblich für Felder und Typen ist die OpenAPI-Spezifikation
+> Version **3** (2026-12-12, Bandcamp-IDs; Version 2 vom 2026-12-11: Umstellung auf SQLite). Maßgeblich für Felder und Typen ist die OpenAPI-Spezifikation
 > [`docs/openapi.json`](openapi.json); sie entsteht beim Build unter `target/generated-docs/openapi.json` und wird bei
 > jeder Vertragsänderung hierher kopiert. Das Frontend generiert daraus seine Typen (`npm run api:generate`).
 
@@ -25,6 +25,13 @@
 Allgemein: `400` bei fehlendem/ungültigem Parameter, `404` wenn nichts gefunden wird. Bei den Detail-Modellen fehlen
 leere Felder in der Antwort (kein `null`), alle Felder sind optional. Die Albumliste liefert weiterhin jedes Feld,
 auch wenn es `null` ist.
+
+## Änderungen in Version 3
+
+- `AlbumDetail.bandcamp` (Schema `Bandcamp`) hat zusätzlich `albumId` und `trackId` (beide optional, ganze Zahl
+  int64). Sie kommen 1:1 aus dem SQLite-Feld `bandcamp` und sind die numerischen Bandcamp-IDs für den offiziellen
+  Player: `https://bandcamp.com/EmbeddedPlayer/album={albumId}/…` bzw. `…/track={trackId}/…` (Einzeltitel).
+  Fehlen beide, gibt es keinen Player.
 
 ## Statische Dateien: Cover
 

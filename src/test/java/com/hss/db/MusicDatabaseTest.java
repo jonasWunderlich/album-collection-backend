@@ -67,6 +67,8 @@ class MusicDatabaseTest {
                 .body("links[0].lang", is("de"))
                 .body("wikipedia[0].summary", is("Debut album"))
                 .body("bandcamp.about", is("Reissue"))
+                .body("bandcamp.albumId", is(3061247337L))
+                .body("bandcamp", not(hasKey("trackId")))
                 .body("futureColumn", is("kept"))
                 .body("$", not(hasKey("reviews")));
         given().when().get("/albums/1979/nope").then().statusCode(404);

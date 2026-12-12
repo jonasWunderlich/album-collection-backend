@@ -65,7 +65,7 @@ public class TestMusicDb implements QuarkusTestResourceLifecycleManager {
                       '[{"name": "Joan Jett", "role": "Producer"}]',
                       '[{"portal": "wikipedia", "lang": "de", "url": "https://de.wikipedia.org/wiki/GI"}]',
                       '[{"lang": "en", "title": "(GI)", "summary": "Debut album", "text": "Long text"}]',
-                      '{"about": "Reissue"}', 'kept')""");
+                      '{"about": "Reissue", "albumId": 3061247337}', 'kept')""");
             s.execute("""
                     INSERT INTO album ("key", artist, title, albumArtist, genre, style, publisher, releaseYear,
                       country, city, rating, popularity, owned)
