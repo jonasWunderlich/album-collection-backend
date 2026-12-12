@@ -505,6 +505,16 @@
         "properties" : {
           "about" : {
             "type" : "string"
+          },
+          "albumId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Numeric Bandcamp album id, for the embedded player (EmbeddedPlayer/album=…)"
+          },
+          "trackId" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Numeric Bandcamp track id, for single-track releases (EmbeddedPlayer/track=…)"
           }
         }
       },

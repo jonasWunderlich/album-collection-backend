@@ -149,7 +149,7 @@ sich ändern, ohne dass sich das Schema ändert: das Frontend sollte jede dieser
 | `links` | json | `[{"portal": "rateyourmusic", "url": "…"}, {"portal": "wikipedia", "lang": "de", "url": "…"}, …]` | an |
 | `wikipedia` | json | `[{"lang": "en", "title": "…", "url": "…", "summary": "Einleitung", "text": "ganzer Artikel", "license": "CC BY-SA 4.0"}]` | an |
 | `reviews` | json | `[{"source": "Pitchfork", "url": "…", "title": "…", "author": "…", "date": "…", "rating": "9.0", "ratingMax": "10", "text": "…", "license": "…"}]` | an |
-| `bandcamp` | json | `{"about": "Beschreibungstext"}` | an |
+| `bandcamp` | json | `{"about": "Beschreibungstext", "albumId": 3061247337, "trackId": 123}` (IDs optional, Zahl, für den eingebetteten Player) | an |
 | `secondaryTypes` | json | `["Live", "Compilation"]` | aus |
 | `labels` | json | `[{"name": "Slash", "catno": "SR 103"}]` | aus |
 | `format` | text | `"Vinyl, LP, Album"` | aus |
