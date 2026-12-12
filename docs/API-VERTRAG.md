@@ -26,6 +26,20 @@ Allgemein: `400` bei fehlendem/ungültigem Parameter, `404` wenn nichts gefunden
 leere Felder in der Antwort (kein `null`), alle Felder sind optional. Die Albumliste liefert weiterhin jedes Feld,
 auch wenn es `null` ist.
 
+## Statische Dateien: Cover
+
+Ergänzt 2026-12-12 (kein neues Feld, kein Code im Backend): `/cover/*` liefert den Ordner
+`/var/www/mymusic/cover` aus (`StaticResources`).
+
+| Pfad | Inhalt | Verwendung |
+|---|---|---|
+| `/cover/{year}/{stem}.webp` | kleines Cover (400 px, WebP) = `Album.urlCover` | Kacheln, Listen |
+| `/cover/hd/{year}/{stem}.avif` | hochaufgelöstes Cover (bis 1400 px, AVIF) | Detailansicht |
+
+Das hochaufgelöste Cover hat dieselbe Adresse wie `urlCover`, nur mit `hd/` vor dem Jahr und der Endung `.avif`
+(`{year}/{stem}` = `Album.key`). Es kann fehlen (`404`); dann bleibt das kleine Cover. Erzeugt vom Crawler
+(`export_cover_hd.py` → `export/cover-hd/`), hochgeladen von `pipeline_server.py --covers-hd`.
+
 ## Änderungen gegenüber Version 1 (JSON-Dateien)
 
 **Neu**
