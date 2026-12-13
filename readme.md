@@ -270,7 +270,7 @@ Neue Musikdaten: Datei ersetzen, Backend neu starten. Ein Neubau ist nicht nöti
 MUSIC_DB_PATH=/home/pi/albums/music.db FRONTEND_DIR=/home/pi/albums/frontend ./albums-backend-1.0.0-SNAPSHOT-runner
 ```
 
-Die Datei `music.db` und der Frontend-Ordner sind damit beide unabhängig vom Programm austauschbar. Die Cover-Bilder liefert das Backend aus `/var/www/mymusic/cover` unter `/cover/…` aus.
+Die Datei `music.db` und der Frontend-Ordner sind damit beide unabhängig vom Programm austauschbar. Die Cover-Bilder liefert das Backend unter `/cover/…` aus dem Ordner `cover.dir` aus (Standard `/var/www/mymusic/cover`, änderbar mit `COVER_DIR`).
 
 ## 🚀 Bauen & Starten
 

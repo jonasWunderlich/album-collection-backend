@@ -36,7 +36,7 @@ auch wenn es `null` ist.
 ## Statische Dateien: Cover
 
 Ergänzt 2026-12-12 (kein neues Feld, kein Code im Backend): `/cover/*` liefert den Ordner
-`/var/www/mymusic/cover` aus (`StaticResources`).
+`cover.dir` aus (Standard `/var/www/mymusic/cover`, `StaticRoutes`).
 
 | Pfad | Inhalt | Verwendung |
 |---|---|---|
