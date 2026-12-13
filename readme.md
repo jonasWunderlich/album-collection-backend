@@ -311,6 +311,8 @@ tail -f target/quarkus-app/quarkus.log
 
 > Ohne Maven Wrapper geht jeder Befehl auch mit `mvn` statt `./mvnw`.
 
+GitHub Actions (`.github/workflows/build.yml`) baut bei jedem Push auf `main` und jedem PR, führt die Tests aus und prüft, dass `docs/openapi.json` zum Code passt. Ändert sich der Vertrag absichtlich, `target/generated-docs/openapi.json` nach `docs/` kopieren und `docs/API-VERTRAG.md` anpassen.
+
 ## 🧱 Projektstruktur
 
 ```

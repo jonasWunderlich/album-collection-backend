@@ -1,0 +1,30 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and test (JVM)
+        run: ./mvnw -B package -Dquarkus.analytics.disabled=true
+
+      - name: docs/openapi.json matches the code
+        run: |
+          if ! diff -q <(jq -S . docs/openapi.json) <(jq -S . target/generated-docs/openapi.json); then
+            echo "::error::docs/openapi.json differs from the built schema. If the API contract changed on purpose,"
+            echo "::error::copy target/generated-docs/openapi.json to docs/ and update docs/API-VERTRAG.md."
+            diff <(jq -S . docs/openapi.json) <(jq -S . target/generated-docs/openapi.json) | head -50
+            exit 1
+          fi
