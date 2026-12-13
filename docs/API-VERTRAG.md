@@ -1,6 +1,6 @@
 # REST-API – Vertrag Backend → Frontend
 
-> Version **3** (2026-12-12, Bandcamp-IDs; Version 2 vom 2026-12-11: Umstellung auf SQLite). Maßgeblich für Felder und Typen ist die OpenAPI-Spezifikation
+> Version **4** (2026-12-13, Aufräumen; Version 3 vom 2026-12-12: Bandcamp-IDs; Version 2 vom 2026-12-11: Umstellung auf SQLite). Maßgeblich für Felder und Typen ist die OpenAPI-Spezifikation
 > [`docs/openapi.json`](openapi.json); sie entsteht beim Build unter `target/generated-docs/openapi.json` und wird bei
 > jeder Vertragsänderung hierher kopiert. Das Frontend generiert daraus seine Typen (`npm run api:generate`).
 
@@ -20,11 +20,23 @@
 | GET | `/year` | `PeriodSummary` | `year` |
 | GET | `/decade` | `PeriodSummary` | `decade` (`1980` oder `1980s`) |
 | GET | `/world` | `World` | – (ETag / `304`) |
-| GET | `/sqlite/version` | Text | – |
 
 Allgemein: `400` bei fehlendem/ungültigem Parameter, `404` wenn nichts gefunden wird. Bei den Detail-Modellen fehlen
 leere Felder in der Antwort (kein `null`), alle Felder sind optional. Die Albumliste liefert weiterhin jedes Feld,
 auch wenn es `null` ist.
+
+## Änderungen in Version 4
+
+Nur Wegfall, nichts Neues, nichts umbenannt. Das Frontend nutzt keins der Felder.
+
+- `GET /sqlite/version` entfällt (Test-Endpunkt der SQLite-Umstellung). Die SQLite-Version steht jetzt beim Start
+  im Log des Backends.
+- `AlbumDetail` liefert die internen Spalten `releaseDateSource`, `video`, `discogs_artist_id`,
+  `discogs_release_id` nicht mehr aus (Video: `urlVideo`/`videos`; Discogs: `links`).
+- Aus dem OpenAPI-Schema von `AlbumDetail` entfallen die Felder, die der Crawler-Export abgeschaltet hat:
+  `secondaryTypes`, `labels`, `format`, `bandcampTags`, `companies`, `musicbrainzGenres`, `annotation`, dazu die
+  Schemas `LabelRelease` und `NamedCount`. Schaltet der Crawler eins davon wieder ein, kommt es weiter mit, aber
+  ohne festen Typ (siehe „Freie Felder“), bis es wieder ins Modell aufgenommen wird.
 
 ## Änderungen in Version 3
 

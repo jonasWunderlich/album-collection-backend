@@ -78,6 +78,7 @@ class MusicDatabaseTest {
                 .body("bandcamp.albumId", is(3061247337L))
                 .body("bandcamp", not(hasKey("trackId")))
                 .body("futureColumn", is("kept"))
+                .body("$", not(hasKey("discogs_release_id"))) // internal column, not delivered since contract v4
                 .body("$", not(hasKey("reviews")));
         given().when().get("/albums/1979/nope").then().statusCode(404);
     }

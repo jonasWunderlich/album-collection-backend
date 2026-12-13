@@ -394,18 +394,6 @@
           "thumbHash" : {
             "type" : "string"
           },
-          "releaseDateSource" : {
-            "type" : "string"
-          },
-          "video" : {
-            "type" : "string"
-          },
-          "discogs_artist_id" : {
-            "type" : "string"
-          },
-          "discogs_release_id" : {
-            "type" : "string"
-          },
           "type" : {
             "type" : "string",
             "description" : "Album, EP, Single, Compilation, Live, Soundtrack, …"
@@ -461,42 +449,6 @@
           },
           "bandcamp" : {
             "$ref" : "#/components/schemas/Bandcamp"
-          },
-          "secondaryTypes" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          },
-          "labels" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/LabelRelease"
-            }
-          },
-          "format" : {
-            "type" : "string"
-          },
-          "bandcampTags" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          },
-          "companies" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/Credit"
-            }
-          },
-          "musicbrainzGenres" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/NamedCount"
-            }
-          },
-          "annotation" : {
-            "type" : "string"
           }
         }
       },
@@ -1026,17 +978,6 @@
           }
         }
       },
-      "LabelRelease" : {
-        "type" : "object",
-        "properties" : {
-          "name" : {
-            "type" : "string"
-          },
-          "catno" : {
-            "type" : "string"
-          }
-        }
-      },
       "Link" : {
         "type" : "object",
         "properties" : {
@@ -1053,18 +994,6 @@
           },
           "title" : {
             "type" : "string"
-          }
-        }
-      },
-      "NamedCount" : {
-        "type" : "object",
-        "properties" : {
-          "name" : {
-            "type" : "string"
-          },
-          "count" : {
-            "type" : "integer",
-            "format" : "int32"
           }
         }
       },
@@ -1918,9 +1847,6 @@
     "name" : "Publisher",
     "description" : "Details about publishers (labels)"
   }, {
-    "name" : "SQLite",
-    "description" : "Test der SQLite-Anbindung"
-  }, {
     "name" : "Style",
     "description" : "Details about styles"
   }, {
@@ -2468,25 +2394,6 @@
         }
       }
     },
-    "/sqlite/version" : {
-      "get" : {
-        "summary" : "SQLite-Version",
-        "description" : "Liefert das Ergebnis von SELECT sqlite_version().",
-        "tags" : [ "SQLite" ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "text/plain" : {
-                "schema" : {
-                  "type" : "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/style" : {
       "get" : {
         "summary" : "Get style details",
@@ -2621,7 +2528,7 @@
   },
   "info" : {
     "title" : "Albums API",
-    "version" : "3",
+    "version" : "4",
     "description" : "Backend API for the HSS music collection"
   },
   "servers" : [ {
