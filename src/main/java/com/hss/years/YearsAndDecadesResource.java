@@ -7,11 +7,11 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
- * REST resource for album queries.
+ * Release years and decades of the collection, for the navigation.
  */
 @Path("/yearsAndDecades")
 @Produces(MediaType.APPLICATION_JSON)
-@Tag(name = "YearsAndDecades", description = "Operations on the album collection")
+@Tag(name = "YearsAndDecades", description = "Release years and decades of the collection")
 public class YearsAndDecadesResource {
 
     @Inject
@@ -20,10 +20,9 @@ public class YearsAndDecadesResource {
     @GET
     @Operation(
             summary = "Get all found years and corresponding decades",
-            description = "Returns a two lists of years and decades."
+            description = "Returns the release years and decades that have albums, newest first."
     )
-    public YearsAndDecadesResponse getYears(
-    ) {
+    public YearsAndDecadesResponse getYears() {
         return yearsAndDecadesService.getYearsAndDecades();
     }
 }

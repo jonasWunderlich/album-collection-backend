@@ -432,7 +432,7 @@ public class AlbumService {
 
     /**
      * Replaces repeated strings of an album (artist, country, genres, labels, ...) with one shared instance.
-     * The JSON parser creates a new string for every occurrence.
+     * The database driver creates a new string for every value read.
      */
     private static void shareStrings(Album a, Map<String, String> pool) {
         a.artist = share(a.artist, pool);
