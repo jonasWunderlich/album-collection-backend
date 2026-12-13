@@ -1,7 +1,7 @@
 package com.hss.country;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.hss.common.LookupIndex;
+import com.hss.common.LookupService;
 import com.hss.db.MusicDatabase;
 import io.quarkus.runtime.Startup;
 import jakarta.inject.Inject;
@@ -9,24 +9,21 @@ import jakarta.inject.Singleton;
 
 import java.util.Optional;
 
+import static com.hss.common.Texts.isBlank;
+
 /**
  * Countries from the {@code country} table. Code, ISO code and the names in every language are indexed on
  * startup; the country is read per request.
  */
 @Startup
 @Singleton
-public class CountryService {
+public class CountryService extends LookupService<Country> {
 
-    static final String NAME = "name";
-    static final String KEY = "key";
-    static final String ISO = "iso";
-
-    private final MusicDatabase db;
-    private final LookupIndex index = new LookupIndex();
+    private static final String ISO = "iso";
 
     @Inject
     public CountryService(MusicDatabase db) {
-        this.db = db;
+        super(db, "country", "code", Country.class);
         for (String[] row : db.query("SELECT code, iso, name FROM country",
                 rs -> new String[]{rs.getString(1), rs.getString(2), rs.getString(3)})) {
             String code = row[0];
@@ -46,10 +43,8 @@ public class CountryService {
      * nothing is also tried as key.
      */
     public Optional<Country> find(String name, String key, String iso) {
-        Optional<String> code;
-        if (iso != null && !iso.isBlank()) code = index.find(ISO, iso);
-        else if (key != null && !key.isBlank()) code = index.find(KEY, key);
-        else code = index.find(NAME, name).or(() -> index.find(KEY, name));
-        return code.flatMap(c -> db.row("country", "SELECT * FROM country WHERE code = ?", Country.class, c));
+        if (!isBlank(iso)) return read(index.find(ISO, iso));
+        if (!isBlank(key)) return read(index.find(KEY, key));
+        return read(index.find(NAME, name).or(() -> index.find(KEY, name)));
     }
 }

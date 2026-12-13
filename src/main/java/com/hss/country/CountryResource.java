@@ -1,5 +1,6 @@
 package com.hss.country;
 
+import com.hss.common.RequestParams;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -42,14 +43,8 @@ public class CountryResource {
             @Parameter(description = "ISO 3166-1 code of the country, e.g. JP (case-insensitive)")
             @QueryParam("iso") String iso
     ) {
-        if (isBlank(name) && isBlank(key) && isBlank(iso)) {
-            throw new BadRequestException("One of 'name', 'key' or 'iso' must be provided.");
-        }
+        RequestParams.requireAny("One of 'name', 'key' or 'iso' must be provided.", name, key, iso);
         return countryService.find(name, key, iso)
                 .orElseThrow(() -> new NotFoundException("Country not found."));
-    }
-
-    private static boolean isBlank(String s) {
-        return s == null || s.isBlank();
     }
 }

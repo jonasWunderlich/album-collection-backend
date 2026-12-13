@@ -1,5 +1,6 @@
 package com.hss.publisher;
 
+import com.hss.common.RequestParams;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -38,9 +39,7 @@ public class PublisherResource {
             @Parameter(description = "Discogs id of the publisher")
             @QueryParam("discogsId") String discogsId
     ) {
-        if ((name == null || name.isBlank()) && (discogsId == null || discogsId.isBlank())) {
-            throw new BadRequestException("Either 'name' or 'discogsId' must be provided.");
-        }
+        RequestParams.requireAny("Either 'name' or 'discogsId' must be provided.", name, discogsId);
         return publisherService.find(name, discogsId)
                 .orElseThrow(() -> new NotFoundException("Publisher not found."));
     }

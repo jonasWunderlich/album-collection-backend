@@ -1,5 +1,6 @@
 package com.hss.style;
 
+import com.hss.common.RequestParams;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -39,14 +40,8 @@ public class StyleResource {
             @Parameter(description = "Style key (exact match, case-insensitive), e.g. Post Rock")
             @QueryParam("key") String key
     ) {
-        if (isBlank(name) && isBlank(key)) {
-            throw new BadRequestException("One of 'name' or 'key' must be provided.");
-        }
+        RequestParams.requireAny("One of 'name' or 'key' must be provided.", name, key);
         return styleService.find(name, key)
                 .orElseThrow(() -> new NotFoundException("Style not found."));
-    }
-
-    private static boolean isBlank(String s) {
-        return s == null || s.isBlank();
     }
 }
