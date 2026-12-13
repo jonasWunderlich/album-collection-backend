@@ -1,9 +1,9 @@
 package com.hss.db;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import io.agroal.api.AgroalDataSource;
 import io.quarkus.runtime.Startup;
 import jakarta.inject.Inject;
@@ -162,7 +162,7 @@ public class MusicDatabase {
         try {
             return json.readTree(text);
         } catch (Exception e) {
-            return JsonNodeFactory.instance.textNode(text);
+            return JsonNodeFactory.instance.stringNode(text);
         }
     }
 
