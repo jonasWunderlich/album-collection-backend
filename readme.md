@@ -317,8 +317,7 @@ tail -f target/quarkus-app/quarkus.log
 src/main/java/com/hss/
 ├── db/           music.db: Öffnen, Schema-Prüfung, Zeilen → typisierte Modelle (MusicDatabase, DbMapper)
 ├── album/        GET /albums (Liste im Speicher, Filter, Sortierung) und GET /albums/{year}/{stem}
-├── years/        GET /yearsAndDecades
-├── period/       GET /year, GET /decade (Zusammenfassungen aus der Albumliste + KI-Texte)
+├── period/       GET /year, GET /decade (Zusammenfassungen aus der Albumliste + KI-Texte), GET /yearsAndDecades
 ├── artist/       GET /albumArtist
 ├── publisher/    GET /publisher
 ├── country/      GET /country
@@ -327,10 +326,10 @@ src/main/java/com/hss/
 ├── style/        GET /style
 ├── world/        GET /world
 ├── sqlite/       GET /sqlite/version
-└── common/       Gemeinsame Bausteine (Modelle, LookupIndex, PagedResponse, …)
+└── common/       Gemeinsame Bausteine (DbRecord, LookupService, StaticRoutes, PagedResponse, …)
 ```
 
-Ein neuer Detail-Typ: Modell (erbt von `DbRecord`), Service (Suchschlüssel per `LookupIndex`, Zeile per `MusicDatabase.row(…)`) und Resource. Spalten, die das Modell noch nicht kennt, werden unverändert mit ausgeliefert.
+Ein neuer Detail-Typ: Modell (erbt von `DbRecord`), Service (erbt von `LookupService`: Suchschlüssel beim Start in `index`, Zeile per `read(…)`) und Resource. Spalten, die das Modell noch nicht kennt, werden unverändert mit ausgeliefert.
 
 ## ⚙️ Konfiguration
 
@@ -343,6 +342,7 @@ Die wichtigsten Einstellungen aus `application.properties`:
 | CORS | aktiv, alle Origins erlaubt, Methoden `GET` und `POST` |
 | Swagger UI | immer eingebunden, unter `/swagger-ui` |
 | Frontend-Ordner | `frontend.dir` / `FRONTEND_DIR` (optional, sonst eingebautes Frontend) |
+| Cover-Ordner | `cover.dir` / `COVER_DIR` (Standard `/var/www/mymusic/cover`) |
 | Musikdaten | `music.db.path` (Standard `music.db` im Arbeitsverzeichnis, im Dev-Modus `src/main/data/music.db`), überschreibbar mit `-Dmusic.db.path=…` oder `MUSIC_DB_PATH=…`; nur lesend geöffnet |
 
 ## 🧪 SQLite-Treiber im Native Image prüfen

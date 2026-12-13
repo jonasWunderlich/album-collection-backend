@@ -17,17 +17,19 @@ import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public abstract class DbRecord {
 
+    /** Created on the first unknown column, so records without one (e.g. the album list) carry no map. */
     @Schema(hidden = true)
-    private final Map<String, Object> additional = new LinkedHashMap<>();
+    private Map<String, Object> additional;
 
     @JsonAnySetter
     public void setAdditional(String name, Object value) {
+        if (additional == null) additional = new LinkedHashMap<>();
         additional.put(name, value);
     }
 
     @JsonAnyGetter
     @Schema(hidden = true)
     public Map<String, Object> getAdditional() {
-        return additional;
+        return additional == null ? Map.of() : additional;
     }
 }

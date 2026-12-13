@@ -1,4 +1,4 @@
-package com.hss.years;
+package com.hss.period;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -15,7 +15,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 public class YearsAndDecadesResource {
 
     @Inject
-    YearsAndDecadesService yearsAndDecadesService;
+    PeriodService periodService;
 
     @GET
     @Operation(
@@ -23,6 +23,8 @@ public class YearsAndDecadesResource {
             description = "Returns the release years and decades that have albums, newest first."
     )
     public YearsAndDecadesResponse getYears() {
-        return yearsAndDecadesService.getYearsAndDecades();
+        return new YearsAndDecadesResponse(
+                periodService.years().stream().map(String::valueOf).toList(),
+                periodService.decades().stream().map(String::valueOf).toList());
     }
 }
