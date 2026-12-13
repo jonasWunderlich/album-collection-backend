@@ -145,6 +145,13 @@ class MusicDatabaseTest {
     }
 
     @Test
+    void fieldsKeepDeclarationOrder() {
+        // Jackson 3 would sort alphabetically; JacksonSettings keeps the order of the model (key comes first)
+        given().when().get("/albums?size=1").then().statusCode(200)
+                .body(org.hamcrest.Matchers.matchesPattern("^\\{\"content\":\\[\\{\"key\":.*"));
+    }
+
+    @Test
     void world() {
         given().when().get("/world").then().statusCode(200).body("totals.albums", is(4));
     }
