@@ -1,10 +1,8 @@
-package com.hss.years;
+package com.hss.period;
 
 import java.util.List;
 
-/**
- * Years and Decades response.
- */
+/** Release years and decades with albums, newest first (GET /yearsAndDecades; formerly releaseYears.json). */
 @io.quarkus.runtime.annotations.RegisterForReflection
 public class YearsAndDecadesResponse {
 

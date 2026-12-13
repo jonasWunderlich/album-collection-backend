@@ -1,6 +1,7 @@
 package com.hss.album;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.hss.common.DbRecord;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -13,7 +14,7 @@ import java.util.List;
 @RegisterForReflection
 @JsonInclude(JsonInclude.Include.ALWAYS)
 @Schema(name = "Album")
-public class Album {
+public class Album extends DbRecord {
 
     @Schema(description = "Unique address of the album: <releaseYear>/<cover stem>, e.g. 1979/germs--gi (cover: cover/1979/germs--gi.webp); used for GET /albums/{year}/{stem}")
     public String key;

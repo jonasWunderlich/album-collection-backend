@@ -52,6 +52,14 @@ class MusicDatabaseTest {
         given().when().get("/albums?hasVideo=true").then().statusCode(200).body("totalElements", is(1));
         given().when().get("/albums?hasVideo=false").then().statusCode(200).body("totalElements", is(3));
         given().when().get("/albums?decade=1970").then().statusCode(200).body("totalElements", is(2));
+        // parameters are bound into AlbumFilterParams (@BeanParam): defaults and every kind of value arrive
+        given().when().get("/albums").then().statusCode(200).body("size", is(20)).body("page", is(0));
+        given().when().get("/albums?sortBy=rating&sortDir=desc&size=1").then().statusCode(200)
+                .body("content[0].title", is("Unknown Pleasures"));
+        given().when().get("/albums?ratingMin=8.5&owned=true&albumArtist=germs").then().statusCode(200)
+                .body("totalElements", is(1));
+        given().when().get("/albums?lastPlayedDateTo=2025-06-01").then().statusCode(200).body("totalElements", is(0));
+        given().when().get("/albums?lastPlayedDateFrom=gestern").then().statusCode(400);
     }
 
     @Test

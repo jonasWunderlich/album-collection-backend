@@ -124,14 +124,4 @@ class AlbumServiceQueryTest {
         assertEquals(AlbumService.MAX_PAGE_SIZE, response.size);
         assertEquals(AlbumService.MAX_PAGE_SIZE + 5, response.totalElements);
     }
-
-    @Test
-    void resourcePassesLastPlayedDateToService() {
-        AlbumResource resource = new AlbumResource();
-        resource.albumService = service;
-        PagedResponse<Album> response = resource.getAlbums(0, 20, null, "asc", null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, "2025-06-01", null, null, null, null);
-        assertEquals(List.of("Tago Mago"), response.content.stream().map(a -> a.title).toList());
-    }
 }

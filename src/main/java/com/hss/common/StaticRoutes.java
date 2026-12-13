@@ -17,7 +17,12 @@ import java.nio.file.Path;
 import java.util.Optional;
 
 /**
- * Serves the frontend from a folder on disk ({@code frontend.dir}), so it can be swapped without rebuilding the
+ * Static files served next to the REST endpoints: the cover images and the frontend.
+ * <p>
+ * <b>Covers</b>: {@code /cover/*} comes from the folder {@code cover.dir} (default {@code /var/www/mymusic/cover}),
+ * e.g. {@code /cover/1979/germs--gi.webp} and {@code /cover/hd/1979/germs--gi.avif}.
+ * <p>
+ * <b>Frontend</b>: served from a folder on disk ({@code frontend.dir}), so it can be swapped without rebuilding the
  * native executable: copy the new build into the folder, reload the browser. No restart needed.
  * <ul>
  *   <li>Files in the folder win over a frontend bundled in {@code META-INF/resources}; without {@code frontend.dir}
@@ -30,19 +35,38 @@ import java.util.Optional;
  * </ul>
  */
 @ApplicationScoped
-public class FrontendRoutes {
+public class StaticRoutes {
 
-    private static final Logger LOG = Logger.getLogger(FrontendRoutes.class);
+    private static final Logger LOG = Logger.getLogger(StaticRoutes.class);
 
     /** Runs before the REST endpoints; calls the next handler if there is no such file. */
     static final int FILES_ORDER = -100;
     /** Runs after everything else: only requests nobody answered reach it. */
     static final int FALLBACK_ORDER = Integer.MAX_VALUE - 10;
 
+    /** URL prefix of the cover images. */
+    static final String COVER_PATH = "/cover/";
+
+    @ConfigProperty(name = "cover.dir")
+    String coverDir;
+
     @ConfigProperty(name = "frontend.dir")
     Optional<String> frontendDir;
 
     void installRoutes(@Observes StartupEvent startupEvent, Router router) {
+        installCovers(router);
+        installFrontend(router);
+    }
+
+    private void installCovers(Router router) {
+        Path dir = Path.of(coverDir).toAbsolutePath().normalize();
+        if (!Files.isDirectory(dir)) {
+            LOG.warnf("cover.dir %s is not a folder; %s* will answer 404", dir, COVER_PATH);
+        }
+        router.route(COVER_PATH + "*").handler(StaticHandler.create(FileSystemAccess.ROOT, dir.toString()));
+    }
+
+    private void installFrontend(Router router) {
         if (frontendDir.isEmpty() || frontendDir.get().isBlank()) {
             return;
         }
@@ -81,7 +105,7 @@ public class FrontendRoutes {
         String path = ctx.normalizedPath();
         String accept = ctx.request().getHeader(HttpHeaders.ACCEPT);
         if (accept == null || !accept.contains("text/html")) return false;
-        if (path.startsWith("/q/") || path.startsWith("/swagger-ui") || path.startsWith("/cover/")) return false;
+        if (path.startsWith("/q/") || path.startsWith("/swagger-ui") || path.startsWith(COVER_PATH)) return false;
         String last = path.substring(path.lastIndexOf('/') + 1);
         return !last.contains(".");
     }

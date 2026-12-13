@@ -1,14 +1,10 @@
 package com.hss.album;
 
-import com.fasterxml.jackson.annotation.JsonAnyGetter;
-import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * One album with all details (GET /albums/{year}/{stem}): every column of its row in the {@code album} table.
@@ -48,21 +44,6 @@ public class AlbumDetail extends Album {
     public List<Credit> companies;
     public List<NamedCount> musicbrainzGenres;
     public String annotation;
-
-    @Schema(hidden = true)
-    private final Map<String, Object> additional = new LinkedHashMap<>();
-
-    /** Columns this model does not know yet, returned unchanged. */
-    @JsonAnySetter
-    public void setAdditional(String name, Object value) {
-        additional.put(name, value);
-    }
-
-    @JsonAnyGetter
-    @Schema(hidden = true)
-    public Map<String, Object> getAdditional() {
-        return additional;
-    }
 
     @RegisterForReflection
     @JsonInclude(JsonInclude.Include.NON_NULL)

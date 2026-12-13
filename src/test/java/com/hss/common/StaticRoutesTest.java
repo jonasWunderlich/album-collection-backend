@@ -7,9 +7,9 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 
-/** Frontend from the folder frontend.dir (test: src/test/resources/test-frontend). */
+/** Frontend from frontend.dir (test: src/test/resources/test-frontend), covers from cover.dir (test: test-covers). */
 @QuarkusTest
-class FrontendRoutesTest {
+class StaticRoutesTest {
 
     private static final String BROWSER = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
 
@@ -34,5 +34,11 @@ class FrontendRoutesTest {
                 .then().statusCode(200).contentType("application/json");
         given().when().get("/albums/1979/germs--gi").then().statusCode(200).body("title", is("(GI)"));
         given().when().get("/albums/1979/nope").then().statusCode(404);
+    }
+
+    @Test
+    void servesCovers() {
+        given().when().get("/cover/1979/germs--gi.webp").then().statusCode(200).body(is("cover"));
+        given().when().get("/cover/1979/missing.webp").then().statusCode(404);
     }
 }

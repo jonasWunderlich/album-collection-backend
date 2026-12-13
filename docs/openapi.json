@@ -1931,7 +1931,7 @@
     "description" : "Details about years"
   }, {
     "name" : "YearsAndDecades",
-    "description" : "Operations on the album collection"
+    "description" : "Release years and decades of the collection"
   } ],
   "paths" : {
     "/albumArtist" : {
@@ -2602,7 +2602,7 @@
     "/yearsAndDecades" : {
       "get" : {
         "summary" : "Get all found years and corresponding decades",
-        "description" : "Returns a two lists of years and decades.",
+        "description" : "Returns the release years and decades that have albums, newest first.",
         "tags" : [ "YearsAndDecades" ],
         "responses" : {
           "200" : {
@@ -2621,7 +2621,7 @@
   },
   "info" : {
     "title" : "Albums API",
-    "version" : "1.0.0",
+    "version" : "3",
     "description" : "Backend API for the HSS music collection"
   },
   "servers" : [ {

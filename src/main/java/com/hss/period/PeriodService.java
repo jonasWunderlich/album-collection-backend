@@ -156,50 +156,36 @@ public class PeriodService {
         return s;
     }
 
+    /** One row of the {@code periodText} table. */
+    private record PeriodText(String lang, String text, String source, String model, String generatedAt) {}
+
+    /**
+     * The cached summary plus the AI texts of the period (German first). The cached object stays unchanged, so a
+     * new music.db text never mixes with an old summary.
+     */
     private PeriodSummary withText(PeriodSummary summary, String kind, int period) {
+        List<PeriodText> rows = db.query("SELECT lang, text, source, model, generatedAt FROM periodText "
+                        + "WHERE kind = ? AND period = ? ORDER BY CASE lang WHEN 'de' THEN 0 ELSE 1 END, lang",
+                rs -> new PeriodText(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                        rs.getString(5)),
+                kind, period);
         Map<String, String> texts = new LinkedHashMap<>();
-        PeriodSummary.TextSource[] source = new PeriodSummary.TextSource[1];
-        if (db != null) {
-            db.query("SELECT lang, text, source, model, generatedAt FROM periodText WHERE kind = ? AND period = ? "
-                            + "ORDER BY CASE lang WHEN 'de' THEN 0 ELSE 1 END, lang",
-                    String[].class, rs -> {
-                        String lang = rs.getString(1);
-                        String text = rs.getString(2);
-                        if (text != null && !text.isBlank()) {
-                            texts.put(lang, text);
-                            if (source[0] == null) {
-                                PeriodSummary.TextSource ts = new PeriodSummary.TextSource();
-                                ts.type = rs.getString(3);
-                                ts.model = rs.getString(4);
-                                ts.generatedAt = rs.getString(5);
-                                source[0] = ts;
-                            }
-                        }
-                        return lang;
-                    }, kind, period);
+        PeriodSummary.TextSource source = null;
+        for (PeriodText row : rows) {
+            if (row.text() == null || row.text().isBlank()) continue;
+            texts.put(row.lang(), row.text());
+            if (source == null) {
+                source = new PeriodSummary.TextSource();
+                source.type = row.source();
+                source.model = row.model();
+                source.generatedAt = row.generatedAt();
+            }
         }
         if (texts.isEmpty()) return summary;
-        PeriodSummary copy = shallowCopy(summary);
+        PeriodSummary copy = summary.copy();
         copy.text = texts;
-        copy.textSource = source[0];
+        copy.textSource = source;
         return copy;
-    }
-
-    private static PeriodSummary shallowCopy(PeriodSummary s) {
-        PeriodSummary c = new PeriodSummary();
-        c.year = s.year;
-        c.decade = s.decade;
-        c.totals = s.totals;
-        c.years = s.years;
-        c.genres = s.genres;
-        c.styles = s.styles;
-        c.typicalStyles = s.typicalStyles;
-        c.countries = s.countries;
-        c.cities = s.cities;
-        c.labels = s.labels;
-        c.artists = s.artists;
-        c.highlights = s.highlights;
-        return c;
     }
 
     /** Most frequent first (ties: first seen first), with share of n rounded to 3 digits; limit 0 = all. */
