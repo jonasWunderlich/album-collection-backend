@@ -19,7 +19,7 @@ public class GenreService {
     @Inject
     public GenreService(MusicDatabase db) {
         this.db = db;
-        for (String name : db.query("SELECT name FROM genre", String.class, rs -> rs.getString(1))) {
+        for (String name : db.query("SELECT name FROM genre", rs -> rs.getString(1))) {
             index.add("name", name, name);
         }
     }

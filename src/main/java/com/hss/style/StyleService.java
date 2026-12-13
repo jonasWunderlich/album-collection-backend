@@ -19,7 +19,7 @@ public class StyleService {
     @Inject
     public StyleService(MusicDatabase db) {
         this.db = db;
-        for (String name : db.query("SELECT name FROM style", String.class, rs -> rs.getString(1))) {
+        for (String name : db.query("SELECT name FROM style", rs -> rs.getString(1))) {
             index.add("name", name, name);
         }
     }

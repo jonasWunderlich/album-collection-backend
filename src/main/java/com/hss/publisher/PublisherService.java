@@ -25,7 +25,7 @@ public class PublisherService {
     @Inject
     public PublisherService(MusicDatabase db) {
         this.db = db;
-        for (String[] row : db.query("SELECT name, CAST(discogsId AS TEXT) FROM label", String[].class,
+        for (String[] row : db.query("SELECT name, CAST(discogsId AS TEXT) FROM label",
                 rs -> new String[]{rs.getString(1), rs.getString(2)})) {
             index.add(NAME, row[0], row[0]);
             index.add(DISCOGS_ID, row[1], row[0]);

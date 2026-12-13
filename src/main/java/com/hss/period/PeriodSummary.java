@@ -41,6 +41,26 @@ public class PeriodSummary {
     public Map<String, String> text;
     public TextSource textSource;
 
+    /** A copy that shares the lists (they are never changed after the summary is computed). */
+    PeriodSummary copy() {
+        PeriodSummary c = new PeriodSummary();
+        c.year = year;
+        c.decade = decade;
+        c.totals = totals;
+        c.years = years;
+        c.genres = genres;
+        c.styles = styles;
+        c.typicalStyles = typicalStyles;
+        c.countries = countries;
+        c.cities = cities;
+        c.labels = labels;
+        c.artists = artists;
+        c.highlights = highlights;
+        c.text = text;
+        c.textSource = textSource;
+        return c;
+    }
+
     @RegisterForReflection
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @Schema(name = "PeriodTotals")

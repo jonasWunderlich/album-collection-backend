@@ -63,7 +63,7 @@ public class MusicDatabase {
         }
 
         Map<String, String> metaValues = new HashMap<>();
-        for (String[] row : query("SELECT \"key\", value FROM meta", String[].class,
+        for (String[] row : query("SELECT \"key\", value FROM meta",
                 rs -> new String[]{rs.getString(1), rs.getString(2)})) {
             metaValues.put(row[0], row[1]);
         }
@@ -75,7 +75,7 @@ public class MusicDatabase {
         }
 
         Map<String, Map<String, String>> loaded = new HashMap<>();
-        for (String[] row : query("SELECT tableName, columnName, kind FROM columnInfo", String[].class,
+        for (String[] row : query("SELECT tableName, columnName, kind FROM columnInfo",
                 rs -> new String[]{rs.getString(1), rs.getString(2), rs.getString(3)})) {
             loaded.computeIfAbsent(row[0], k -> new HashMap<>()).put(row[1], row[2]);
         }
@@ -99,7 +99,7 @@ public class MusicDatabase {
     }
 
     /** Runs a query and reads every row with {@code reader}. */
-    public <T> List<T> query(String sql, Class<?> type, RowReader<T> reader, Object... params) {
+    public <T> List<T> query(String sql, RowReader<T> reader, Object... params) {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             for (int i = 0; i < params.length; i++) {
@@ -119,7 +119,7 @@ public class MusicDatabase {
 
     /** All matching rows of {@code table} as typed models. */
     public <T> List<T> rows(String table, String sql, Class<T> type, Object... params) {
-        return query(sql, type, rs -> mapper.convert(toNode(table, rs), type), params);
+        return query(sql, rs -> mapper.convert(toNode(table, rs), type), params);
     }
 
     /** The first matching row of {@code table} as typed model. */

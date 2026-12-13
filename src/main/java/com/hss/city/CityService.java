@@ -22,7 +22,7 @@ public class CityService {
     @Inject
     public CityService(MusicDatabase db) {
         this.db = db;
-        for (String[] row : db.query("SELECT \"key\", name FROM city ORDER BY rowid", String[].class,
+        for (String[] row : db.query("SELECT \"key\", name FROM city ORDER BY rowid",
                 rs -> new String[]{rs.getString(1), rs.getString(2)})) {
             index.add(KEY, row[0], row[0]);
             index.add(NAME, row[1], row[0]);

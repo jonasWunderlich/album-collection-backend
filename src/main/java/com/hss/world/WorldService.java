@@ -39,7 +39,7 @@ public class WorldService {
         if (current == null) {
             synchronized (this) {
                 if (loaded == null) {
-                    List<String> rows = db.query("SELECT content FROM overview WHERE name = 'world'", String.class,
+                    List<String> rows = db.query("SELECT content FROM overview WHERE name = 'world'",
                             rs -> rs.getString(1));
                     String text = rows.isEmpty() ? null : rows.get(0);
                     if (text == null || text.isBlank()) {

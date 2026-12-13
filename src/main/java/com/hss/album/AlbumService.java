@@ -26,6 +26,9 @@ import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import java.util.function.Predicate;
 
+import static com.hss.common.Texts.blankToNull;
+import static com.hss.common.Texts.normalize;
+
 /**
  * Loads the album list (list columns of the {@code album} table in music.db) on startup and provides filtering,
  * sorting and pagination.
@@ -78,7 +81,7 @@ public class AlbumService {
 
     @Inject
     public AlbumService(MusicDatabase db) {
-        this(db.query(LIST_SQL, Album.class, rs -> readAlbum(db, rs)));
+        this(db.query(LIST_SQL, rs -> readAlbum(db, rs)));
     }
 
     /** Builds the indexes for the given albums (in this order). */
@@ -166,10 +169,6 @@ public class AlbumService {
         } catch (NumberFormatException e) {
             return null;
         }
-    }
-
-    private static String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value;
     }
 
     /**
@@ -454,11 +453,6 @@ public class AlbumService {
 
     private static Set<String> single(String value) {
         return value == null ? Set.of() : Set.of(value);
-    }
-
-    /** Lower-case, trimmed value as used for every comparison. */
-    static String normalize(String s) {
-        return s.trim().toLowerCase(Locale.ROOT);
     }
 
     /**

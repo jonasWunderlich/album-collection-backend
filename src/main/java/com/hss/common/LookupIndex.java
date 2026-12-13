@@ -1,9 +1,10 @@
 package com.hss.common;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+
+import static com.hss.common.Texts.normalize;
 
 /**
  * Maps lookup values (name, Discogs id, ISO code, …) to the primary key of a table row, ignoring case and
@@ -26,9 +27,5 @@ public class LookupIndex {
 
     public int size(String lookupKey) {
         return indexes.getOrDefault(lookupKey, Map.of()).size();
-    }
-
-    public static String normalize(String s) {
-        return s.trim().toLowerCase(Locale.ROOT);
     }
 }

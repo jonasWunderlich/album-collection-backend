@@ -27,7 +27,7 @@ public class CountryService {
     @Inject
     public CountryService(MusicDatabase db) {
         this.db = db;
-        for (String[] row : db.query("SELECT code, iso, name FROM country", String[].class,
+        for (String[] row : db.query("SELECT code, iso, name FROM country",
                 rs -> new String[]{rs.getString(1), rs.getString(2), rs.getString(3)})) {
             String code = row[0];
             index.add(KEY, code, code);
