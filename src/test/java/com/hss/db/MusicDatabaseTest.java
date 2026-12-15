@@ -153,6 +153,22 @@ class MusicDatabaseTest {
     }
 
     @Test
+    void healthChecksTheDatabase() {
+        given().when().get("/q/health/ready").then().statusCode(200)
+                .body("status", is("UP"))
+                .body("checks.find { it.name == 'music.db' }.data.exportedAt", is("2026-12-11T12:00:00"));
+    }
+
+    @Test
+    void corsAllowsOnlyExistingMethods() {
+        given().header("Origin", "http://localhost:4200").header("Access-Control-Request-Method", "GET")
+                .when().options("/albums").then().header("Access-Control-Allow-Origin", "http://localhost:4200");
+        given().header("Origin", "http://localhost:4200").header("Access-Control-Request-Method", "POST")
+                .when().options("/albums").then().header("Access-Control-Allow-Methods",
+                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("POST")));
+    }
+
+    @Test
     void world() {
         given().when().get("/world").then().statusCode(200).body("totals.albums", is(4));
     }

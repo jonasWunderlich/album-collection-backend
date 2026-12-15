@@ -339,8 +339,9 @@ Die wichtigsten Einstellungen aus `application.properties`:
 |---|---|
 | Port | `8080` (alle Interfaces) |
 | Komprimierung | aktiv (gzip/deflate je nach `Accept-Encoding`) |
-| CORS | aktiv, alle Origins erlaubt, Methoden `GET` und `POST` |
-| Swagger UI | immer eingebunden, unter `/swagger-ui` |
+| CORS | aktiv, alle Origins erlaubt (öffentliche, nur lesende API), Methoden `GET` und `HEAD` |
+| Swagger UI | eingebunden unter `/swagger-ui`, im Betrieb abschaltbar mit `QUARKUS_SWAGGER_UI_ENABLED=false` |
+| Health | `/q/health/ready` prüft, ob `music.db` lesbar ist (mit `exportedAt`) |
 | Frontend-Ordner | `frontend.dir` / `FRONTEND_DIR` (optional, sonst eingebautes Frontend) |
 | Cover-Ordner | `cover.dir` / `COVER_DIR` (Standard `/var/www/mymusic/cover`) |
 | Musikdaten | `music.db.path` (Standard `music.db` im Arbeitsverzeichnis, im Dev-Modus `src/main/data/music.db`), überschreibbar mit `-Dmusic.db.path=…` oder `MUSIC_DB_PATH=…`; nur lesend geöffnet |
