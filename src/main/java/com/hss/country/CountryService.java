@@ -1,6 +1,6 @@
 package com.hss.country;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.hss.common.LookupService;
 import com.hss.db.MusicDatabase;
 import io.quarkus.runtime.Startup;
@@ -32,8 +32,8 @@ public class CountryService extends LookupService<Country> {
             index.add(ISO, row[1], code);
             if (row[2] != null) {
                 JsonNode names = db.parseJson(row[2]);
-                if (names.isObject()) names.elements().forEachRemaining(n -> index.add(NAME, n.asText(), code));
-                else index.add(NAME, names.asText(), code);
+                if (names.isObject()) names.values().forEach(n -> { if (n.isValueNode()) index.add(NAME, n.asString(), code); });
+                else if (names.isValueNode()) index.add(NAME, names.asString(), code);
             }
         }
     }

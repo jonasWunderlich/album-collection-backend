@@ -1,21 +1,21 @@
 package com.hss.db;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.deser.DeserializationProblemHandler;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.deser.DeserializationProblemHandler;
+import tools.jackson.databind.deser.std.StdDeserializer;
+import tools.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.node.ObjectNode;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.jboss.logging.Logger;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -44,18 +44,19 @@ public class DbMapper {
     public DbMapper(ObjectMapper objectMapper) {
         SimpleModule lenient = new SimpleModule("lenient-db-values");
         lenient.addDeserializer(String.class, new LenientStringDeserializer());
-        this.mapper = objectMapper.copy()
-                .registerModule(lenient)
+        this.mapper = objectMapper.rebuild()
+                .addModule(lenient)
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
                 .configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true)
                 .configure(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, false)
-                .addHandler(new SkipMismatch());
+                .addHandler(new SkipMismatch())
+                .build();
     }
 
     public <T> T convert(ObjectNode node, Class<T> type) {
         try {
             return mapper.treeToValue(node, type);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new DatabaseException("Cannot read " + type.getSimpleName() + " from music.db", e);
         }
     }
@@ -64,7 +65,7 @@ public class DbMapper {
     static String textOf(JsonNode node) {
         if (node == null || node.isNull() || node.isMissingNode()) return null;
         if (node.isValueNode()) {
-            String text = node.asText();
+            String text = node.asString();
             return text.isBlank() ? null : text;
         }
         if (node.isObject()) {
@@ -88,10 +89,10 @@ public class DbMapper {
         }
 
         @Override
-        public String deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+        public String deserialize(JsonParser p, DeserializationContext ctxt) {
             JsonToken token = p.currentToken();
             if (token == JsonToken.START_OBJECT || token == JsonToken.START_ARRAY) {
-                return textOf(p.readValueAsTree());
+                return textOf(ctxt.readTree(p));
             }
             return p.getValueAsString();
         }
@@ -100,7 +101,7 @@ public class DbMapper {
     private final class SkipMismatch extends DeserializationProblemHandler {
         @Override
         public Object handleUnexpectedToken(DeserializationContext ctxt, JavaType targetType, JsonToken t,
-                                            JsonParser p, String failureMsg) throws IOException {
+                                            JsonParser p, String failureMsg) {
             warn(p, targetType.toString());
             p.skipChildren();
             return null;
@@ -122,7 +123,7 @@ public class DbMapper {
     }
 
     private void warn(JsonParser p, String expected) {
-        String field = p == null || p.getParsingContext() == null ? "?" : p.getParsingContext().pathAsPointer().toString();
+        String field = p == null || p.streamReadContext() == null ? "?" : p.streamReadContext().pathAsPointer().toString();
         String key = field.replaceAll("/\\d+", "/*") + " " + expected;
         if (warned.add(key)) {
             LOG.warnf("music.db: value at %s does not fit %s, left empty (logged once per field)", field, expected);

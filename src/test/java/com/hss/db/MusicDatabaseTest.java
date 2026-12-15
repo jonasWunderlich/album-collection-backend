@@ -78,6 +78,7 @@ class MusicDatabaseTest {
                 .body("bandcamp.albumId", is(3061247337L))
                 .body("bandcamp", not(hasKey("trackId")))
                 .body("futureColumn", is("kept"))
+                .body("$", not(hasKey("discogs_release_id"))) // internal column, not delivered since contract v4
                 .body("$", not(hasKey("reviews")));
         given().when().get("/albums/1979/nope").then().statusCode(404);
     }
@@ -142,6 +143,29 @@ class MusicDatabaseTest {
         given().when().get("/yearsAndDecades").then().statusCode(200)
                 .body("releaseYears", contains("1991", "1980", "1979"))
                 .body("decades", contains("1990", "1980", "1970"));
+    }
+
+    @Test
+    void fieldsKeepDeclarationOrder() {
+        // Jackson 3 would sort alphabetically; JacksonSettings keeps the order of the model (key comes first)
+        given().when().get("/albums?size=1").then().statusCode(200)
+                .body(org.hamcrest.Matchers.matchesPattern("^\\{\"content\":\\[\\{\"key\":.*"));
+    }
+
+    @Test
+    void healthChecksTheDatabase() {
+        given().when().get("/q/health/ready").then().statusCode(200)
+                .body("status", is("UP"))
+                .body("checks.find { it.name == 'music.db' }.data.exportedAt", is("2026-12-11T12:00:00"));
+    }
+
+    @Test
+    void corsAllowsOnlyExistingMethods() {
+        given().header("Origin", "http://localhost:4200").header("Access-Control-Request-Method", "GET")
+                .when().options("/albums").then().header("Access-Control-Allow-Origin", "http://localhost:4200");
+        given().header("Origin", "http://localhost:4200").header("Access-Control-Request-Method", "POST")
+                .when().options("/albums").then().header("Access-Control-Allow-Methods",
+                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("POST")));
     }
 
     @Test

@@ -5,7 +5,7 @@
 **Ein schnelles REST-Backend für eine private Musiksammlung mit rund 53.000 Alben, gelesen aus einer SQLite-Datei.**
 
 [![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
-[![Quarkus](https://img.shields.io/badge/Quarkus-3.33-4695EB?logo=quarkus&logoColor=white)](https://quarkus.io)
+[![Quarkus](https://img.shields.io/badge/Quarkus-4.0-4695EB?logo=quarkus&logoColor=white)](https://quarkus.io)
 [![GraalVM Native](https://img.shields.io/badge/GraalVM-Native%20Image-F29111?logo=oracle&logoColor=white)](https://www.graalvm.org/)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-Swagger%20UI-85EA2D?logo=swagger&logoColor=black)](#-api-dokumentation)
 [![SQLite](https://img.shields.io/badge/Daten-SQLite%20(nur%20lesen)-003B57?logo=sqlite&logoColor=white)](#-datenquellen)
@@ -69,7 +69,6 @@ flowchart LR
 | `GET` | [`/year`](#get-year--decade) | Details zu einem Jahr | `year` |
 | `GET` | [`/decade`](#get-year--decade) | Details zu einem Jahrzehnt | `decade` |
 | `GET` | [`/world`](#get-world) | Die komplette Weltübersicht | – |
-| `GET` | `/sqlite/version` | SQLite-Version (Treiber-Test im Native Image) | – |
 
 Alle Detail-Endpunkte antworten mit `400`, wenn kein Parameter übergeben wird, und mit `404`, wenn nichts gefunden wird.
 
@@ -274,7 +273,7 @@ Die Datei `music.db` und der Frontend-Ordner sind damit beide unabhängig vom Pr
 
 ## 🚀 Bauen & Starten
 
-**Voraussetzungen:** Java 21 und Maven. Für das native Executable zusätzlich GraalVM bzw. Mandrel.
+**Voraussetzungen:** Java 21 oder neuer (empfohlen 25) und Maven (oder `./mvnw`). Für das native Executable zusätzlich GraalVM bzw. Mandrel ab Version 25.
 
 ### Entwicklungsmodus
 
@@ -327,7 +326,6 @@ src/main/java/com/hss/
 ├── genre/        GET /genre
 ├── style/        GET /style
 ├── world/        GET /world
-├── sqlite/       GET /sqlite/version
 └── common/       Gemeinsame Bausteine (DbRecord, LookupService, StaticRoutes, PagedResponse, …)
 ```
 
@@ -340,18 +338,20 @@ Die wichtigsten Einstellungen aus `application.properties`:
 | Einstellung | Wert |
 |---|---|
 | Port | `8080` (alle Interfaces) |
-| Komprimierung | aktiv (gzip/deflate/brotli je nach `Accept-Encoding`) |
-| CORS | aktiv, alle Origins erlaubt, Methoden `GET` und `POST` |
-| Swagger UI | immer eingebunden, unter `/swagger-ui` |
+| Komprimierung | aktiv (gzip/deflate je nach `Accept-Encoding`) |
+| CORS | aktiv, alle Origins erlaubt (öffentliche, nur lesende API), Methoden `GET` und `HEAD` |
+| Swagger UI | eingebunden unter `/swagger-ui`, im Betrieb abschaltbar mit `QUARKUS_SWAGGER_UI_ENABLED=false` |
+| Health | `/q/health/ready` prüft, ob `music.db` lesbar ist (mit `exportedAt`) |
 | Frontend-Ordner | `frontend.dir` / `FRONTEND_DIR` (optional, sonst eingebautes Frontend) |
 | Cover-Ordner | `cover.dir` / `COVER_DIR` (Standard `/var/www/mymusic/cover`) |
 | Musikdaten | `music.db.path` (Standard `music.db` im Arbeitsverzeichnis, im Dev-Modus `src/main/data/music.db`), überschreibbar mit `-Dmusic.db.path=…` oder `MUSIC_DB_PATH=…`; nur lesend geöffnet |
 
 ## 🧪 SQLite-Treiber im Native Image prüfen
 
-Der Endpunkt `GET /sqlite/version` liefert das Ergebnis von `SELECT sqlite_version()`, z. B. `3.46.1`. Damit lässt sich prüfen, ob der xerial-Treiber samt nativer Bibliothek im nativen Executable auf dem Zielsystem läuft. Bei `UnsatisfiedLinkError` bzw. „No native library found for os.arch=aarch64“ auf `quarkus-jdbc-sqlite4j` wechseln (siehe Vertrag).
+Der Treiber `org.xerial:sqlite-jdbc` ist direkt eingebunden (`db-kind=other`), ohne die Quarkiverse-Extension, die mit Quarkus 4 nicht läuft; seine Native-Image-Konfiguration und die native Bibliothek für Linux/aarch64 bringt er selbst mit. Beim Start öffnet das Backend `music.db` und fragt die SQLite-Version ab; lädt die native Bibliothek nicht, bricht der Start ab. Läuft alles, steht im Log z. B.:
 
-```bash
-MUSIC_DB_PATH=/pfad/music.db ./albums-backend-1.0.0-SNAPSHOT-runner
-curl http://localhost:8080/sqlite/version
 ```
+Opened /var/www/mymusic/music.db (schemaVersion 1, exported 2026-12-11T12:00:00, SQLite 3.46.1)
+```
+
+Bei `UnsatisfiedLinkError` bzw. „No native library found for os.arch=aarch64“ wäre der Ausweg der reine Java-Treiber sqlite4j (kopiert die ganze DB beim Öffnen in den RAM).

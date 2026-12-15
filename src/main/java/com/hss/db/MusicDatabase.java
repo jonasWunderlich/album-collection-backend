@@ -1,9 +1,9 @@
 package com.hss.db;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import io.agroal.api.AgroalDataSource;
 import io.quarkus.runtime.Startup;
 import jakarta.inject.Inject;
@@ -81,7 +81,10 @@ public class MusicDatabase {
         }
         this.kinds = loaded;
 
-        LOG.infof("Opened %s (schemaVersion %s, exported %s)", file, version, meta.getOrDefault("exportedAt", "?"));
+        // also proves that the driver's native library loads (e.g. aarch64 on the Pi): it fails here otherwise
+        String sqlite = query("SELECT sqlite_version()", rs -> rs.getString(1)).get(0);
+        LOG.infof("Opened %s (schemaVersion %s, exported %s, SQLite %s)", file, version,
+                meta.getOrDefault("exportedAt", "?"), sqlite);
     }
 
     /** A value of the {@code meta} table, e.g. {@code exportedAt}. */
@@ -162,7 +165,7 @@ public class MusicDatabase {
         try {
             return json.readTree(text);
         } catch (Exception e) {
-            return JsonNodeFactory.instance.textNode(text);
+            return JsonNodeFactory.instance.stringNode(text);
         }
     }
 
