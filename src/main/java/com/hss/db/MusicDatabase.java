@@ -81,7 +81,10 @@ public class MusicDatabase {
         }
         this.kinds = loaded;
 
-        LOG.infof("Opened %s (schemaVersion %s, exported %s)", file, version, meta.getOrDefault("exportedAt", "?"));
+        // also proves that the driver's native library loads (e.g. aarch64 on the Pi): it fails here otherwise
+        String sqlite = query("SELECT sqlite_version()", rs -> rs.getString(1)).get(0);
+        LOG.infof("Opened %s (schemaVersion %s, exported %s, SQLite %s)", file, version,
+                meta.getOrDefault("exportedAt", "?"), sqlite);
     }
 
     /** A value of the {@code meta} table, e.g. {@code exportedAt}. */

@@ -1,24 +1,33 @@
 package com.hss.album;
 
+import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.List;
+import java.util.Set;
 
 /**
- * One album with all details (GET /albums/{year}/{stem}): every column of its row in the {@code album} table.
- * All details are optional; which ones are filled depends on the crawler's export configuration.
+ * One album with all details (GET /albums/{year}/{stem}): the columns of its row in the {@code album} table.
+ * All details are optional; which ones are filled depends on the crawler's export configuration. Columns the model
+ * does not name are passed on untyped (see {@link com.hss.common.DbRecord}), except the internal columns ignored below,
+ * which the frontend does not need.
  */
 @RegisterForReflection
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Schema(name = "AlbumDetail")
 public class AlbumDetail extends Album {
 
-    public String releaseDateSource;
-    public String video;
-    public String discogs_artist_id;
-    public String discogs_release_id;
+    /** Internal columns of the album table that are not delivered (the frontend has urlVideo/videos and links). */
+    static final Set<String> INTERNAL_COLUMNS =
+            Set.of("releaseDateSource", "video", "discogs_artist_id", "discogs_release_id");
+
+    @Override
+    @JsonAnySetter
+    public void setAdditional(String name, Object value) {
+        if (!INTERNAL_COLUMNS.contains(name)) super.setAdditional(name, value);
+    }
 
     // ---- Album details ----
     @Schema(description = "Album, EP, Single, Compilation, Live, Soundtrack, …")
@@ -37,13 +46,6 @@ public class AlbumDetail extends Album {
     public List<WikipediaArticle> wikipedia;
     public List<Review> reviews;
     public Bandcamp bandcamp;
-    public List<String> secondaryTypes;
-    public List<LabelRelease> labels;
-    public String format;
-    public List<String> bandcampTags;
-    public List<Credit> companies;
-    public List<NamedCount> musicbrainzGenres;
-    public String annotation;
 
     @RegisterForReflection
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -114,21 +116,5 @@ public class AlbumDetail extends Album {
         public Long albumId;
         @Schema(description = "Numeric Bandcamp track id, for single-track releases (EmbeddedPlayer/track=…)")
         public Long trackId;
-    }
-
-    @RegisterForReflection
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    @Schema(name = "LabelRelease")
-    public static class LabelRelease {
-        public String name;
-        public String catno;
-    }
-
-    @RegisterForReflection
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    @Schema(name = "NamedCount")
-    public static class NamedCount {
-        public String name;
-        public Integer count;
     }
 }
